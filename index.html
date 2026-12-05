@@ -212,6 +212,9 @@
         --fallback-fg: rgba(244, 242, 238, .90);
         --shine-tint: rgba(255, 255, 255, .22);
       }
+      .site-footer {
+        border-top: 1px solid rgba(255, 255, 255, .08);
+      }
     }
 
     *, *::before, *::after {
@@ -767,11 +770,112 @@
     }
 
     .hero-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      display: grid;
+      gap: 14px;
       padding-block-start: 14px;
       border-top: 1px solid var(--line);
+    }
+
+    .hero-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+
+    .hero-info-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+    }
+
+    .hero-info-item svg {
+      width: 16px;
+      height: 16px;
+      color: var(--crema-text);
+      flex-shrink: 0;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 56px;
+      min-width: 0;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background-color: var(--paper);
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .action-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--bg-sunken);
+      color: var(--crema-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .action-ico svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .action-txt {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+
+    .action-txt b {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: var(--fs-sm);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-txt small {
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-txt small.num {
+      unicode-bidi: isolate;
+      align-self: flex-start;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .action-btn:hover {
+        border-color: var(--ink);
+        transform: translateY(-1px);
+      }
+    }
+
+    .action-btn:active {
+      transform: scale(.98);
     }
 
     .meta-badge {
@@ -1317,19 +1421,32 @@
       color: var(--ink);
     }
 
+    .sar-symbol {
+      display: inline-block;
+      width: 0.92em;
+      height: 1.02em;
+      vertical-align: -0.14em;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
     .item-currency {
+      display: inline-flex;
+      align-items: center;
       font-family: var(--font-display);
-      font-size: 0.68rem;
+      font-size: 0.92rem;
       font-weight: 500;
       color: var(--muted);
     }
 
     .price-unit-inline {
+      display: inline-flex;
+      align-items: center;
       font-family: var(--font-display);
-      font-size: 0.6em;
+      font-size: 0.8em;
       font-weight: 500;
       color: var(--muted);
-      margin-inline-start: 2px;
+      margin-inline-start: 3px;
     }
 
     .add-btn {
@@ -1516,16 +1633,93 @@
     }
 
     .footer-links {
+      display: grid;
+      gap: 18px;
+    }
+
+    .footer-install {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--footer-chip-bg);
+      border: 1px solid var(--footer-line);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .footer-install[hidden],
+    .footer-install:has(#footerInstallBtn[hidden]) {
+      display: none;
+    }
+
+    .fi-ico {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .fi-txt {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      gap: 2px;
+    }
+
+    .fi-txt b {
+      font-family: var(--font-display);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--footer-link);
+      line-height: 1.3;
+    }
+
+    .fi-txt small {
+      font-size: var(--fs-xs);
+      color: var(--footer-fg);
+      line-height: 1.4;
+    }
+
+    .fi-btn {
+      min-height: 44px;
+      padding-inline: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background-color: var(--banner-cta-bg);
+      color: var(--banner-cta-fg);
+      font-family: var(--font-body);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fi-btn:hover {
+      opacity: 0.92;
+    }
+
+    .footer-label {
+      display: block;
+      font-size: var(--fs-xs);
+      color: var(--footer-fg);
+      margin-block-end: 8px;
+    }
+
+    .footer-contact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }
 
     .footer-chip {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 7px;
-      min-height: 44px;
+      min-height: 48px;
+      min-width: 0;
       padding-inline: 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--footer-line);
@@ -1533,6 +1727,13 @@
       color: var(--footer-link);
       font-size: var(--fs-sm);
       font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .footer-chip--wide {
+      display: flex;
+      width: 100%;
+      margin-block-start: 8px;
     }
 
     .footer-chip:hover {
@@ -1544,6 +1745,47 @@
       width: 17px;
       height: 17px;
       color: var(--crema);
+      flex-shrink: 0;
+    }
+
+    #footerWhatsappLink svg {
+      color: var(--open);
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 10px;
+    }
+
+    .footer-social-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--footer-line);
+      background-color: var(--footer-chip-bg);
+      color: var(--footer-link);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-social-btn[hidden] {
+      display: none;
+    }
+
+    .footer-social-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .footer-social-btn:hover {
+      border-color: var(--footer-link);
+      background-color: var(--footer-chip-hover);
+    }
+
+    .footer-group--social[hidden],
+    .footer-group--social:not(:has(.footer-social-btn:not([hidden]))) {
+      display: none;
     }
 
     .footer-bottom {
@@ -1551,10 +1793,11 @@
       padding-block-start: 16px;
       border-top: 1px solid var(--footer-line);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
       font-size: var(--fs-xs);
       color: var(--footer-fg);
     }
@@ -2162,30 +2405,38 @@
       gap: 6px;
     }
 
-    #copyOrderBtn {
-      border: 1px solid var(--line-strong);
-      background-color: var(--paper);
-      color: var(--ink);
-    }
-
-    #copyOrderBtn:hover {
-      background-color: var(--bg-sunken);
-      border-color: var(--ink);
+    .sheet-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     #clearCartBtn {
-      border: 1px solid transparent;
-      background-color: transparent;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background-color: var(--paper);
       color: var(--danger);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    #clearCartBtn[hidden] {
+      display: none;
     }
 
     #clearCartBtn:hover {
       background-color: var(--danger-soft);
+      border-color: var(--danger);
     }
 
     #clearCartBtn.btn-clear-confirm {
-      background-color: var(--danger-soft);
-      color: var(--danger);
+      background-color: var(--danger);
+      color: #FFFFFF;
       border-color: var(--danger);
     }
 
@@ -2293,6 +2544,9 @@
     .btn-whatsapp,
     .quick-note-chip,
     .mode-pill,
+    .action-btn,
+    .fi-btn,
+    .footer-social-btn,
     .footer-chip,
     .sheet-close,
     .splash-skip,
@@ -2301,7 +2555,6 @@
     .inapp-copy-btn,
     .search-clear,
     .cart-line-remove,
-    #copyOrderBtn,
     #clearCartBtn {
       transition:
         color var(--dur-fast) ease,
@@ -2320,6 +2573,8 @@
     .btn-whatsapp:active,
     .quick-note-chip:active,
     .mode-pill:active,
+    .fi-btn:active,
+    .footer-social-btn:active,
     .footer-chip:active,
     .sheet-close:active,
     .splash-skip:active,
@@ -2712,6 +2967,9 @@
       .container {
         padding-inline: 24px;
       }
+      .hero-actions {
+        grid-template-columns: repeat(2, minmax(0, max-content));
+      }
       .icon-btn .btn-label {
         display: inline;
       }
@@ -2762,9 +3020,12 @@
         height: auto;
         aspect-ratio: 1 / 1;
       }
+    }
+
+    @media (min-width: 768px) {
       .footer-grid {
-        grid-template-columns: 1.2fr 1fr;
-        align-items: center;
+        grid-template-columns: 1.1fr 1fr;
+        align-items: start;
       }
     }
 
@@ -2777,6 +3038,9 @@
       .cat-tab,
       .item-card,
       .meta-badge,
+      .action-btn,
+      .fi-btn,
+      .footer-social-btn,
       .option-row,
       .sheet-panel,
       .pwa-banner,
@@ -2980,30 +3244,38 @@
           <div class="hero-titles">
             <p class="hero-kicker hero-stagger" style="--stagger-d:70ms">SKB Cafe</p>
             <h1 class="hero-title hero-stagger" style="--stagger-d:140ms" id="heroBrandName">سَكَب كافيه</h1>
-            <p class="hero-tagline hero-stagger" style="--stagger-d:210ms" id="heroTagline">قهوة مختصة محمّصة بعناية، تُسكب طازجة لكل كوب — اطلب الآن واستلم طلبك فوراً من الفرع.</p>
+            <p class="hero-tagline hero-stagger" style="--stagger-d:210ms" id="heroTagline">اطلب الآن واستلم طلبك فوراً من الفرع.</p>
           </div>
         </div>
 
-        <div class="hero-badges hero-stagger" style="--stagger-d:280ms" id="heroBadges">
-          <span id="openStatusBadge" class="meta-badge" hidden></span>
-          <span class="meta-badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
-            </svg>
-            <span id="heroPickupLabel">استلام سريع من الفرع</span>
-          </span>
-          <a id="heroMapsBadge" href="#" target="_blank" rel="noopener noreferrer" class="meta-badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>
-            </svg>
-            <span id="heroBranchLabel">الموقع على الخريطة</span>
-          </a>
-          <a id="heroPhoneBadge" href="#" class="meta-badge">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.28-1.25a2 2 0 0 1 2.11-.45c.9.33 1.84.56 2.8.68A2 2 0 0 1 22 16.92Z"/>
-            </svg>
-            <span id="heroPhoneText" class="num">0570571400</span>
-          </a>
+        <div class="hero-badges hero-stagger" id="heroBadges" style="--stagger-d:280ms">
+          <div class="hero-info">
+            <span id="openStatusBadge" class="meta-badge" hidden></span>
+            <span class="hero-info-item">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+              </svg>
+              <span id="heroPickupLabel">استلام سريع من الفرع</span>
+            </span>
+          </div>
+          <div class="hero-actions">
+            <a id="heroMapsBadge" class="action-btn" target="_blank" rel="noopener noreferrer" href="#">
+              <span class="action-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/>
+                </svg>
+              </span>
+              <span class="action-txt"><b id="heroBranchLabel">الموقع</b></span>
+            </a>
+            <a id="heroPhoneBadge" class="action-btn" href="#">
+              <span class="action-ico">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.28-1.25a2 2 0 0 1 2.11-.45c.9.33 1.84.56 2.8.68A2 2 0 0 1 22 16.92Z"/>
+                </svg>
+              </span>
+              <span class="action-txt"><b>اتصال</b></span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -3062,30 +3334,39 @@
         </div>
 
         <div class="footer-links" id="footerLinks">
-          <a id="footerMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
-            <span>الموقع</span>
-          </a>
-          <a id="footerPhoneLink" href="#" class="footer-chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.28-1.25a2 2 0 0 1 2.11-.45c.9.33 1.84.56 2.8.68A2 2 0 0 1 22 16.92Z"/></svg>
-            <span>اتصال</span>
-          </a>
-          <a id="footerWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
-            <span>واتساب</span>
-          </a>
-          <a id="footerInstagramLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-chip" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
-            <span>إنستغرام</span>
-          </a>
-          <a id="footerTiktokLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-chip" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
-            <span>تيك توك</span>
-          </a>
-          <button type="button" id="footerInstallBtn" class="footer-chip">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
-            <span>تثبيت التطبيق</span>
-          </button>
+          <div class="footer-install">
+            <img src="./icon-192.png" alt="" width="44" height="44" class="fi-ico" />
+            <div class="fi-txt"><b>ثبّت سَكَب على جوالك</b><small>فتح أسرع وطلب بلمسة واحدة</small></div>
+            <button type="button" id="footerInstallBtn" class="fi-btn">تثبيت</button>
+          </div>
+          <div class="footer-group">
+            <span class="footer-label">تواصل معنا</span>
+            <div class="footer-contact-grid">
+              <a id="footerWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+                <span>واتساب</span>
+              </a>
+              <a id="footerPhoneLink" href="#" class="footer-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.68 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.28-1.25a2 2 0 0 1 2.11-.45c.9.33 1.84.56 2.8.68A2 2 0 0 1 22 16.92Z"/></svg>
+                <span>اتصال</span>
+              </a>
+            </div>
+            <a id="footerMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-chip footer-chip--wide">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>
+              <span>الموقع على الخريطة</span>
+            </a>
+          </div>
+          <div class="footer-group footer-group--social">
+            <span class="footer-label">تابعنا</span>
+            <div class="footer-social">
+              <a id="footerInstagramLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="إنستغرام" title="إنستغرام" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+              </a>
+              <a id="footerTiktokLink" href="#" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="تيك توك" title="تيك توك" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -3139,9 +3420,14 @@
       <div class="sheet-handle-zone" aria-hidden="true"><div class="sheet-handle"></div></div>
       <div class="sheet-header">
         <h2 id="cartSheetTitle" class="sheet-title">سلة الطلبات</h2>
-        <button type="button" class="sheet-close" data-close-sheet="cartSheet" aria-label="إغلاق السلة">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        </button>
+        <div class="sheet-header-actions">
+          <button type="button" id="clearCartBtn" aria-label="إفراغ السلة" title="إفراغ السلة" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+          <button type="button" class="sheet-close" data-close-sheet="cartSheet" aria-label="إغلاق السلة">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
       <div id="cartSheetBody" class="sheet-body"></div>
       <div id="cartSheetFooter" class="sheet-footer" hidden>
@@ -3155,16 +3441,7 @@
           </svg>
           <span>إرسال الطلب عبر واتساب</span>
         </button>
-        <div class="cart-secondary-actions">
-          <button type="button" id="copyOrderBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span>نسخ نص الطلب</span>
-          </button>
-          <button type="button" id="clearCartBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
-            <span>إفراغ السلة</span>
-          </button>
-        </div>
+
       </div>
     </div>
   </div>
@@ -3224,7 +3501,7 @@
       MAPS_URL: 'https://maps.app.goo.gl/RfSYDeoFY6FjHRsM9',
       CURRENCY: 'ر.س',
       REQUIRE_NAME: true, // اجعلها false إذا أردت أن يكون اسم العميل اختيارياً
-      ORDER_MODES: ['استلام من الفرع', 'استلام من السيارة'],
+      ORDER_MODES: ['استلام من الفرع'],
       POLICY_TEXT: 'الأسعار شاملة ضريبة القيمة المضافة • الدفع عند الاستلام',
       SOCIAL: {
         instagram: 'https://www.instagram.com/skb.cafe/?utm_source=ig_web_button_share_sheet',
@@ -3270,14 +3547,7 @@
     ];
 
     const ADDON_GROUPS = {
-      coffee: [
-        { id: 'extra-shot', name: 'شوت إسبريسو إضافي', price: 3 },
-        { id: 'oat-milk', name: 'حليب شوفان', price: 3 },
-        { id: 'almond-milk', name: 'حليب لوز', price: 3 },
-        { id: 'caramel-sauce', name: 'صوص كراميل', price: 3 },
-        { id: 'hazelnut-syrup', name: 'سيروب بندق', price: 3 },
-        { id: 'vanilla-syrup', name: 'سيروب فانيلا', price: 3 }
-      ],
+      coffee: [],
       none: []
     };
 
@@ -3832,8 +4102,10 @@
       return fixed;
     }
 
+    const SAR_SYMBOL_SVG = '<svg class="sar-symbol" viewBox="0 0 1124.14 1256.39" fill="currentColor" aria-label="ر.س" role="img"><path d="M699.62,1113.02h0c-20.06,44.48-33.32,92.75-38.4,143.37l424.51-90.24c20.06-44.47,33.31-92.75,38.4-143.37l-424.51,90.24Z"/><path d="M1085.73,895.8c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.33v-135.2l292.27-62.11c20.06-44.47,33.32-92.75,38.4-143.37l-330.68,70.27V66.13c-50.67,28.45-95.67,66.32-132.25,110.99v403.35l-132.25,28.11V0c-50.67,28.44-95.67,66.32-132.25,110.99v525.69l-295.91,62.88c-20.06,44.47-33.33,92.75-38.42,143.37l334.33-71.05v170.26l-358.3,76.14c-20.06,44.47-33.32,92.75-38.4,143.37l375.04-79.7c30.53-6.35,56.77-24.4,73.83-49.24l68.78-101.97v-.02c7.14-10.55,11.3-23.27,11.3-36.97v-149.98l132.25-28.11v270.4l424.53-90.28Z"/></svg>';
+
     function formatMoneyHtml(halalas) {
-      return `<span class="num">${formatPrice(halalas)}</span><span class="price-unit-inline">${escapeHtml(CONFIG.CURRENCY)}</span>`;
+      return `<span class="num">${formatPrice(halalas)}</span><span class="price-unit-inline">${SAR_SYMBOL_SVG}</span>`;
     }
 
     function formatMoneyText(halalas) {
@@ -4166,19 +4438,22 @@
       document.getElementById('headerPhoneLink').href = telHref;
       document.getElementById('heroPhoneBadge').href = telHref;
       document.getElementById('footerPhoneLink').href = telHref;
-      document.getElementById('heroPhoneText').textContent = CONFIG.PHONE;
 
       document.getElementById('footerWhatsappLink').href = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}`;
 
-      if (CONFIG.SOCIAL && CONFIG.SOCIAL.instagram) {
-        const ig = document.getElementById('footerInstagramLink');
+      const ig = document.getElementById('footerInstagramLink');
+      const tt = document.getElementById('footerTiktokLink');
+      if (CONFIG.SOCIAL && CONFIG.SOCIAL.instagram && ig) {
         ig.href = CONFIG.SOCIAL.instagram;
         ig.hidden = false;
       }
-      if (CONFIG.SOCIAL && CONFIG.SOCIAL.tiktok) {
-        const tt = document.getElementById('footerTiktokLink');
+      if (CONFIG.SOCIAL && CONFIG.SOCIAL.tiktok && tt) {
         tt.href = CONFIG.SOCIAL.tiktok;
         tt.hidden = false;
+      }
+      const socialGroup = document.querySelector('.footer-group--social');
+      if (socialGroup) {
+        socialGroup.hidden = (!ig || ig.hidden) && (!tt || tt.hidden);
       }
 
       const status = evaluateOpenStatus();
@@ -4310,7 +4585,7 @@
               <div class="item-price-wrap">
                 ${hasVariants ? '<span class="item-price-prefix">من</span>' : ''}
                 <span class="item-price num">${formatPrice(minHalalas)}</span>
-                <span class="item-currency">${escapeHtml(CONFIG.CURRENCY)}</span>
+                <span class="item-currency">${SAR_SYMBOL_SVG}</span>
                 ${item.kcal ? formatKcalHtml(item.kcal) : ''}
               </div>
               <div data-item-ctrl="${item.id}">
@@ -4710,6 +4985,8 @@
       const { count, totalHalalas } = getCartCounts();
 
       resetClearConfirm();
+      const clearBtn = document.getElementById('clearCartBtn');
+      if (clearBtn) clearBtn.hidden = (count === 0);
 
       if (count === 0) {
         footer.hidden = true;
@@ -4817,44 +5094,33 @@
 
     function buildWhatsAppMessage(compact = false) {
       const { totalHalalas } = getCartCounts();
+      const RLM = '\u200F';
       const lines = [];
-      lines.push(`السلام عليكم، طلب جديد من موقع *${CONFIG.BRAND_NAME}* ☕`);
-      lines.push(`نوع الطلب: *${selectedOrderMode}* (${CONFIG.BRANCH_NAME})`);
+      lines.push(`${RLM}السلام عليكم، طلب جديد من موقع *${CONFIG.BRAND_NAME}* ☕`);
+      lines.push(`${RLM}نوع الطلب: *${selectedOrderMode}* (${CONFIG.BRANCH_NAME})`);
       if (customerName.trim()) {
-        lines.push(`اسم العميل: *${customerName.trim()}*`);
+        lines.push(`${RLM}اسم العميل: *${customerName.trim()}*`);
       }
       lines.push('──────────────');
-      lines.push('*تفاصيل الطلب:*');
+      lines.push(`${RLM}*تفاصيل الطلب:*`);
 
       cart.forEach((line, i) => {
         const item = getItemById(line.itemId);
         if (!item) return;
-        const variantPart = line.variantLabel ? ` (${line.variantLabel})` : '';
-        const lineTotal = formatMoneyText(line.unitHalalas * line.qty);
-        lines.push(`${i + 1}. ${item.name}${variantPart} × ${line.qty} — ${lineTotal}`);
+        const variantPart = line.variantLabel ? ` ${line.variantLabel}` : '';
+        const lineTotalNum = formatPrice(line.unitHalalas * line.qty);
+        lines.push(`${RLM}${i + 1}- ${item.name}${variantPart} ( الكمية: ${line.qty} ) بـ ${lineTotalNum} ريال`);
 
-        const group = ADDON_GROUPS[item.addons] || [];
-        const addonNames = line.addonIds
-          .map((id) => (group.find((g) => g.id === id) || {}).name)
-          .filter(Boolean);
-
-        if (!compact) {
-          if (addonNames.length) lines.push(`   • إضافات: ${addonNames.join('، ')}`);
-          if (line.note) lines.push(`   • ملاحظة: ${line.note}`);
-        } else {
-          const sub = [
-            addonNames.length ? addonNames.join('، ') : '',
-            line.note ? line.note : ''
-          ].filter(Boolean).join(' | ');
-          if (sub) lines.push(`   (${sub})`);
+        if (line.note) {
+          lines.push(compact ? `${RLM}   (${line.note})` : `${RLM}   • ملاحظة: ${line.note}`);
         }
       });
 
       lines.push('──────────────');
       if (generalNote.trim()) {
-        lines.push(`*ملاحظات الطلب:* ${generalNote.trim()}`);
+        lines.push(`${RLM}*ملاحظات الطلب:* ${generalNote.trim()}`);
       }
-      lines.push(`*الإجمالي: ${formatMoneyText(totalHalalas)}*`);
+      lines.push(`${RLM}*الإجمالي: ${formatPrice(totalHalalas)} ريال*`);
       return lines.join('\n');
     }
 
@@ -4899,10 +5165,8 @@
       const btn = document.getElementById('clearCartBtn');
       if (btn) {
         btn.classList.remove('btn-clear-confirm');
-        btn.innerHTML = `
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
-          <span>إفراغ السلة</span>
-        `;
+        btn.setAttribute('aria-label', 'إفراغ السلة');
+        btn.setAttribute('title', 'إفراغ السلة');
       }
     }
 
@@ -4925,7 +5189,12 @@
 
     function hideAllInstallUI() {
       document.getElementById('headerInstallBtn').hidden = true;
-      document.getElementById('footerInstallBtn').hidden = true;
+      const footerInstallBtn = document.getElementById('footerInstallBtn');
+      if (footerInstallBtn) {
+        footerInstallBtn.hidden = true;
+        const footerInstallCard = footerInstallBtn.closest('.footer-install');
+        if (footerInstallCard) footerInstallCard.hidden = true;
+      }
       document.getElementById('pwaBanner').hidden = true;
       document.getElementById('inAppNotice').hidden = true;
     }
@@ -5239,16 +5508,14 @@
       });
 
       document.getElementById('sendWhatsappBtn').addEventListener('click', sendOrderViaWhatsApp);
-      document.getElementById('copyOrderBtn').addEventListener('click', () => {
-        if (!validateBeforeSend()) return;
-        copyTextToClipboard(buildWhatsAppMessage(false), 'تم نسخ نص الطلب');
-      });
       document.getElementById('clearCartBtn').addEventListener('click', () => {
         const btn = document.getElementById('clearCartBtn');
         if (!clearArmed) {
           clearArmed = true;
           btn.classList.add('btn-clear-confirm');
-          btn.textContent = 'تأكيد الإفراغ؟';
+          btn.setAttribute('aria-label', 'اضغط مرة أخرى لتأكيد إفراغ السلة');
+          btn.setAttribute('title', 'اضغط مرة أخرى لتأكيد إفراغ السلة');
+          showToast('اضغط على أيقونة السلة مرة أخرى لتأكيد الإفراغ');
           clearConfirmTimer = setTimeout(resetClearConfirm, 4000);
         } else {
           resetClearConfirm();
