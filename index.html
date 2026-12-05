@@ -5209,7 +5209,7 @@
     }
 
     function shouldShowInstallBanner() {
-      if (isStandaloneMode() || isInAppBrowser()) return false;
+      if (isStandaloneMode() || isInAppBrowser() || isIOSDevice()) return false;
       try {
         const dismissedAt = parseInt(localStorage.getItem(STORAGE_BANNER_KEY), 10);
         if (dismissedAt && Date.now() - dismissedAt < 7 * 24 * 60 * 60 * 1000) {
@@ -5255,7 +5255,7 @@
           body.innerHTML = `
             <p style="margin:0;color:var(--muted);font-size:var(--fs-sm);">اتّبع هذه الخطوات السريعة في متصفح <strong>Safari</strong> لإضافة سَكَب كافيه كتطبيق على شاشتك الرئيسية:</p>
             <ol class="ios-steps">
-              <li class="ios-step"><span class="ios-step-num num">1</span><span>اضغط على أيقونة <strong>المشاركة</strong> في شريط Safari السفلي.</span></li>
+              <li class="ios-step"><span class="ios-step-num num">1</span><span>اضغط على زر <strong>•••</strong> ثم <strong>مشاركة</strong> (أو أيقونة المشاركة في شريط Safari السفلي).</span></li>
               <li class="ios-step"><span class="ios-step-num num">2</span><span>مرّر للأسفل واختر <strong>إضافة إلى الشاشة الرئيسية</strong> (Add to Home Screen).</span></li>
               <li class="ios-step"><span class="ios-step-num num">3</span><span>اضغط <strong>إضافة</strong> في أعلى الشاشة ليظهر التطبيق مباشرة على جهازك.</span></li>
             </ol>
