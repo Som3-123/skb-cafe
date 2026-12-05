@@ -4125,9 +4125,10 @@
     function formatKcalHtml(kcal) {
       if (!kcal && kcal !== 0) return '';
       const raw = String(kcal).trim();
-      const parts = raw.split(/[-–]/).map((p) => p.trim()).filter(Boolean);
-      if (parts.length === 2) {
-        return `<span class="item-kcal"><span class="num">${escapeHtml(parts[0])}</span><span>–</span><span class="num">${escapeHtml(parts[1])}</span><span>سعرة</span></span>`;
+      const nums = raw.match(/\d+(?:\.\d+)?/g);
+      if (nums && nums.length > 0) {
+        const maxVal = Math.max(...nums.map(Number));
+        return `<span class="item-kcal"><span class="num">${escapeHtml(String(maxVal))}</span><span>سعرة</span></span>`;
       }
       return `<span class="item-kcal"><span class="num">${escapeHtml(raw)}</span><span>سعرة</span></span>`;
     }
