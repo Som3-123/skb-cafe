@@ -2,7 +2,7 @@
    سَكَب كافيه — Service Worker (PWA)
    قم بزيادة CACHE_VERSION عند كل تحديث للموقع أو الأسعار لتحديث الكاش تلقائياً
    ========================================================================== */
-const CACHE_VERSION = 'skb-v1.2.0';
+const CACHE_VERSION = 'skb-v1.3.0';
 const STATIC_CACHE = `skb-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `skb-runtime-${CACHE_VERSION}`;
 
@@ -14,11 +14,11 @@ const APP_SHELL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './images/logo.jpg'
+  './images/logo.jpg',
+  './fonts/noto-kufi-arabic.woff2'
 ];
 
 const OPTIONAL_FONTS = [
-  './fonts/reem-kufi-arabic.woff2',
   './fonts/readex-pro-arabic.woff2',
   './fonts/jost-latin.woff2'
 ];
