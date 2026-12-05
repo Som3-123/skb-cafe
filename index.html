@@ -3782,6 +3782,15 @@
     let clearConfirmTimer = null;
     let clearArmed = false;
     let deferredInstallPrompt = null;
+    // Capture beforeinstallprompt immediately (before DOMContentLoaded) so fast browsers never miss it
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const banner = document.getElementById('pwaBanner');
+      if (banner && typeof isStandaloneMode === 'function' && !isStandaloneMode() && shouldShowInstallBanner()) {
+        banner.hidden = false;
+      }
+    });
     let swRegistration = null;
     let scrollSpyLocked = false;
     let scrollSpyLockTimer = null;
@@ -4950,10 +4959,40 @@
         return;
       }
       if (isIOSDevice()) {
-        openSheet('iosSheet');
+        openInstallGuideSheet('ios');
         return;
       }
-      showToast('من قائمة المتصفح اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"');
+      openInstallGuideSheet('browser');
+    }
+
+    function openInstallGuideSheet(mode) {
+      const title = document.getElementById('iosSheetTitle');
+      const body = document.querySelector('#iosSheet .sheet-body');
+      if (title && body) {
+        if (mode === 'ios') {
+          title.textContent = 'تثبيت تطبيق سَكَب كافيه على آيفون';
+          body.innerHTML = `
+            <p style="margin:0;color:var(--muted);font-size:var(--fs-sm);">اتّبع هذه الخطوات السريعة في متصفح <strong>Safari</strong> لإضافة سَكَب كافيه كتطبيق على شاشتك الرئيسية:</p>
+            <ol class="ios-steps">
+              <li class="ios-step"><span class="ios-step-num num">1</span><span>اضغط على أيقونة <strong>المشاركة</strong> في شريط Safari السفلي.</span></li>
+              <li class="ios-step"><span class="ios-step-num num">2</span><span>مرّر للأسفل واختر <strong>إضافة إلى الشاشة الرئيسية</strong> (Add to Home Screen).</span></li>
+              <li class="ios-step"><span class="ios-step-num num">3</span><span>اضغط <strong>إضافة</strong> في أعلى الشاشة ليظهر التطبيق مباشرة على جهازك.</span></li>
+            </ol>
+          `;
+        } else {
+          const isLocal = location.protocol === 'file:' || (location.protocol !== 'https:' && location.hostname !== 'localhost');
+          title.textContent = 'تثبيت تطبيق سَكَب كافيه';
+          body.innerHTML = isLocal
+            ? `<p style="margin:0;color:var(--muted);font-size:var(--fs-sm);">ميزة تثبيت التطبيق (PWA) تتطلب فتح الموقع عبر رابط <strong>HTTPS</strong> حقيقي (مثل Netlify أو Cloudflare Pages أو GitHub Pages) مع وجود مجلدات <code>icons/</code> وملفّي <code>manifest.json</code> و<code>sw.js</code> بجانب <code>index.html</code>.</p>`
+            : `<p style="margin:0;color:var(--muted);font-size:var(--fs-sm);">لتثبيت التطبيق من متصفحك الحالي (Chrome / Brave / Edge):</p>
+               <ol class="ios-steps">
+                 <li class="ios-step"><span class="ios-step-num num">1</span><span>اضغط على أيقونة <strong>التثبيت</strong> في شريط العنوان بالأعلى، أو افتح قائمة المتصفح (⋮ أو ☰).</span></li>
+                 <li class="ios-step"><span class="ios-step-num num">2</span><span>اختر <strong>تثبيت سَكَب كافيه</strong> (Install App) أو <strong>الإضافة إلى الشاشة الرئيسية</strong>.</span></li>
+                 <li class="ios-step"><span class="ios-step-num num">3</span><span>إن لم يظهر الخيار، تأكد أن التطبيق غير مثبّت مسبقاً وأن مجلد <code>icons/</code> مرفوع بجانب <code>index.html</code>.</span></li>
+               </ol>`;
+        }
+      }
+      openSheet('iosSheet');
     }
 
     function initPWA() {
@@ -4967,13 +5006,9 @@
         }
       }
 
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        if (!isStandaloneMode() && shouldShowInstallBanner()) {
-          document.getElementById('pwaBanner').hidden = false;
-        }
-      });
+      if (deferredInstallPrompt && !isStandaloneMode() && shouldShowInstallBanner()) {
+        document.getElementById('pwaBanner').hidden = false;
+      }
 
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
