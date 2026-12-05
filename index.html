@@ -1178,7 +1178,7 @@
 
     .items-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
     }
 
@@ -1187,6 +1187,8 @@
       display: flex;
       align-items: stretch;
       gap: 12px;
+      min-width: 0;
+      max-width: 100%;
       background-color: var(--paper);
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
@@ -1397,7 +1399,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-width: 0;
       margin-block-start: 4px;
+    }
+
+    .item-foot > [data-item-ctrl] {
+      flex-shrink: 0;
     }
 
     .item-price-wrap {
@@ -1405,6 +1412,8 @@
       align-items: baseline;
       gap: 4px;
       flex-wrap: wrap;
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .item-price-prefix {
@@ -1479,7 +1488,8 @@
     .inline-stepper {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
+      flex-shrink: 0;
       background-color: var(--paper);
       border: 1.5px solid var(--ink);
       border-radius: 999px;
@@ -1487,8 +1497,8 @@
     }
 
     .stepper-btn {
-      width: 36px;
-      height: 36px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
@@ -4578,7 +4588,6 @@
             <div class="item-head">
               <h3 class="item-name">${escapeHtml(item.name)}</h3>
               ${item.nameEn ? `<div class="item-name-en">${escapeHtml(item.nameEn)}</div>` : ''}
-              ${item.desc ? `<p class="item-desc">${escapeHtml(item.desc)}</p>` : ''}
               ${contentsHtml}
             </div>
             <div class="item-foot">
@@ -4908,7 +4917,6 @@
           <div>
             <div style="font-family:var(--font-display);font-weight:600;font-size:var(--fs-lg);">${escapeHtml(item.name)}</div>
             ${item.nameEn ? `<div class="item-name-en">${escapeHtml(item.nameEn)}${item.kcal ? ` ${formatKcalHtml(item.kcal)}` : ''}</div>` : ''}
-            ${item.desc ? `<p style="margin:4px 0 0;font-size:0.84rem;color:var(--muted);">${escapeHtml(item.desc)}</p>` : ''}
           </div>
         </div>
         ${contentsHtml}
@@ -5260,7 +5268,6 @@
                <ol class="ios-steps">
                  <li class="ios-step"><span class="ios-step-num num">1</span><span>اضغط على أيقونة <strong>التثبيت</strong> في شريط العنوان بالأعلى، أو افتح قائمة المتصفح (⋮ أو ☰).</span></li>
                  <li class="ios-step"><span class="ios-step-num num">2</span><span>اختر <strong>تثبيت سَكَب كافيه</strong> (Install App) أو <strong>الإضافة إلى الشاشة الرئيسية</strong>.</span></li>
-                 <li class="ios-step"><span class="ios-step-num num">3</span><span>إن لم يظهر الخيار، تأكد أن التطبيق غير مثبّت مسبقاً وأن ملفات الأيقونات و<code>manifest.json</code> و<code>sw.js</code> مرفوعة بجانب <code>index.html</code>.</span></li>
                </ol>`;
         }
       }
