@@ -215,8 +215,7 @@
       .site-footer {
         border-top: 1px solid rgba(255, 255, 255, .08);
       }
-      #deliveryMap .leaflet-tile-pane,
-      #deliveryMap .maplibregl-canvas {
+      .loc-map-wrap:not(.is-satellite) #deliveryMap .leaflet-tile-pane {
         filter: brightness(0.72) contrast(1.06) saturate(0.85);
       }
     }
@@ -925,7 +924,133 @@
       height: 100%;
       z-index: 1;
       touch-action: none;
-      overscroll-behavior: contain;
+    }
+
+    .loc-map-controls {
+      position: absolute;
+      top: 10px;
+      inset-inline: 10px;
+      z-index: 420;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .loc-map-toggle {
+      display: inline-flex;
+      align-items: stretch;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background-color: var(--paper);
+      box-shadow: 0 2px 10px rgba(13, 13, 13, 0.22);
+      pointer-events: auto;
+    }
+
+    .loc-map-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: calc(var(--radius-sm) - 3px);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+    }
+
+    .loc-map-toggle-btn[aria-pressed="true"] {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .loc-fit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-strong);
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(13, 13, 13, 0.22);
+      pointer-events: auto;
+      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+    }
+
+    .loc-fit-btn:hover {
+      background-color: var(--bg-sunken);
+      border-color: var(--ink);
+    }
+
+    .loc-fit-btn[hidden] {
+      display: none;
+    }
+
+    .loc-fit-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .loc-map-notice {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 425;
+      max-width: calc(100% - 24px);
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background-color: var(--paper);
+      color: var(--ink);
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(13, 13, 13, 0.22);
+      pointer-events: none;
+    }
+
+    .loc-map-notice[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 390px) {
+      .loc-map-controls {
+        top: 8px;
+        inset-inline: 8px;
+        gap: 4px;
+      }
+      .loc-map-toggle-btn,
+      .loc-fit-btn {
+        padding: 0 8px;
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loc-map-toggle-btn,
+      .loc-fit-btn {
+        transition: none;
+      }
     }
 
     .loc-center-pin {
@@ -933,333 +1058,16 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -100%);
-      z-index: 400;
+      z-index: 410;
       pointer-events: none;
       color: var(--open);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+      filter: drop-shadow(0 3px 6px rgba(13, 13, 13, 0.35));
       transition: color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
     }
 
     .loc-center-pin.is-out {
       color: var(--danger);
       transform: translate(-50%, -100%) scale(1.08);
-    }
-
-    .loc-pin-body {
-      display: block;
-      line-height: 0;
-      filter: drop-shadow(0 3px 6px rgba(13, 13, 13, 0.35));
-      transition: transform 180ms var(--ease-out), filter 180ms ease;
-    }
-
-    .loc-pin-shadow {
-      position: absolute;
-      bottom: -2px;
-      left: 50%;
-      width: 16px;
-      height: 6px;
-      border-radius: 50%;
-      background: rgba(13, 13, 13, 0.32);
-      transform: translateX(-50%) scale(1);
-      transition: transform 180ms var(--ease-out), opacity 180ms ease;
-    }
-
-    .loc-center-pin.is-lifted .loc-pin-body {
-      transform: translateY(-10px);
-      filter: drop-shadow(0 10px 10px rgba(13, 13, 13, 0.28));
-    }
-
-    .loc-center-pin.is-lifted .loc-pin-shadow {
-      transform: translateX(-50%) scale(1.45);
-      opacity: 0.45;
-    }
-
-    .loc-map-controls {
-      position: absolute;
-      top: 10px;
-      inset-inline-end: 10px;
-      z-index: 410;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .loc-map-controls[hidden] {
-      display: none;
-    }
-
-    .loc-ctrl-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line-strong);
-      background-color: var(--paper);
-      color: var(--ink);
-      font-family: var(--font-latin, var(--font-body));
-      font-size: 0.82rem;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-      cursor: pointer;
-      transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
-    }
-
-    .loc-ctrl-btn[hidden] {
-      display: none;
-    }
-
-    .loc-ctrl-btn:hover {
-      background-color: var(--bg-sunken);
-      border-color: var(--ink);
-    }
-
-    .loc-ctrl-btn:focus-visible {
-      outline: 2px solid var(--crema);
-      outline-offset: 2px;
-    }
-
-    .loc-ctrl-3d[aria-pressed="true"] {
-      background-color: var(--ink);
-      color: var(--on-ink);
-      border-color: var(--ink);
-    }
-
-    .loc-compass-icon {
-      transition: transform 140ms linear;
-    }
-
-    .skb-branch-marker {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background-color: var(--paper);
-      color: var(--ink);
-      border: 1.5px solid #8A5F38;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-      font-family: var(--font-body);
-      font-size: 0.7rem;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .skb-branch-marker::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: #A87B51;
-      flex-shrink: 0;
-    }
-
-    #deliveryMap .maplibregl-ctrl-attrib {
-      font-size: 10px;
-      direction: ltr;
-      background-color: rgba(255, 255, 255, 0.82);
-      color: #222;
-      border-radius: 6px;
-      margin: 0 6px 6px 6px;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      #deliveryMap .maplibregl-ctrl-attrib {
-        background-color: rgba(22, 22, 22, 0.82);
-        color: #E6E2DC;
-      }
-      #deliveryMap .maplibregl-ctrl-attrib a {
-        color: inherit;
-      }
-    }
-
-    .loc-zoom-hint {
-      position: absolute;
-      bottom: 34px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 412;
-      max-width: calc(100% - 24px);
-      padding: 6px 12px;
-      border-radius: 999px;
-      background-color: rgba(22, 22, 22, 0.84);
-      color: #F4F2EE;
-      font-size: 0.76rem;
-      font-weight: 600;
-      text-align: center;
-      pointer-events: none;
-      white-space: nowrap;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    .loc-zoom-hint[hidden] {
-      display: none;
-    }
-
-    .loc-fallback-banner {
-      position: absolute;
-      top: 10px;
-      inset-inline-start: 10px;
-      z-index: 415;
-      max-width: calc(100% - 70px);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
-      background-color: var(--paper);
-      color: var(--ink);
-      border: 1px solid var(--line-strong);
-      font-size: 0.74rem;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
-    }
-
-    .loc-fallback-banner[hidden] {
-      display: none;
-    }
-
-    .loc-fallback-reason {
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .loc-retry-3d-btn {
-      min-height: 44px;
-      padding: 6px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--crema);
-      background-color: var(--crema-soft);
-      color: var(--ink);
-      font-family: var(--font-body);
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .loc-debug-badge {
-      position: absolute;
-      bottom: 8px;
-      inset-inline-end: 8px;
-      z-index: 420;
-      max-width: calc(100% - 16px);
-      padding: 6px 8px;
-      border-radius: 6px;
-      background-color: rgba(13, 13, 13, 0.86);
-      color: #E7E5E0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px;
-      line-height: 1.45;
-      white-space: pre-line;
-      pointer-events: none;
-    }
-
-    .loc-debug-badge[hidden] {
-      display: none;
-    }
-
-    .loc-quick-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .loc-gmaps-open-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 46px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line-strong);
-      background-color: var(--paper);
-      color: var(--ink);
-      text-decoration: none;
-      font-family: var(--font-body);
-      font-size: var(--fs-sm);
-      font-weight: 600;
-      text-align: center;
-    }
-
-    .loc-gmaps-open-btn:hover {
-      background-color: var(--bg-sunken);
-      border-color: var(--ink);
-    }
-
-    .loc-gmaps-paste {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .loc-gmaps-paste-row {
-      display: flex;
-      gap: 6px;
-      align-items: stretch;
-    }
-
-    .loc-gmaps-paste-row .field-input {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .loc-gmaps-apply-btn {
-      min-width: 68px;
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line-strong);
-      background-color: var(--ink);
-      color: var(--on-ink);
-      font-family: var(--font-body);
-      font-size: var(--fs-sm);
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .loc-gmaps-msg {
-      margin: 2px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .loc-gmaps-msg.is-error {
-      color: var(--danger);
-    }
-
-    .loc-gmaps-msg[hidden] {
-      display: none;
-    }
-
-    @media (max-width: 390px) {
-      .loc-quick-actions {
-        grid-template-columns: 1fr;
-      }
-      .loc-zoom-hint {
-        white-space: normal;
-        font-size: 0.72rem;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .loc-pin-body,
-      .loc-pin-shadow,
-      .loc-compass-icon {
-        transition: none;
-      }
-      .loc-center-pin.is-lifted .loc-pin-body,
-      .loc-center-pin.is-lifted .loc-pin-shadow {
-        transform: none;
-      }
     }
 
     .loc-out-actions {
@@ -4093,63 +3901,31 @@
         </button>
       </div>
       <div class="sheet-body">
-        <div class="loc-map-wrap">
+        <div id="locMapWrap" class="loc-map-wrap is-satellite">
           <div id="deliveryMap" aria-label="خريطة تحديد موقع التوصيل"></div>
+          <div class="loc-map-controls">
+            <div class="loc-map-toggle" role="group" aria-label="تبديل نوع الخريطة">
+              <button type="button" id="mapTypeSatBtn" class="loc-map-toggle-btn" aria-pressed="true" aria-label="عرض الخريطة بوضع القمر الصناعي">قمر صناعي</button>
+              <button type="button" id="mapTypeRoadBtn" class="loc-map-toggle-btn" aria-pressed="false" aria-label="عرض الخريطة العادية">خريطة</button>
+            </div>
+            <button type="button" id="fitZoneBtn" class="loc-fit-btn" aria-label="عرض نطاق التوصيل كاملاً">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              <span>عرض النطاق كاملاً</span>
+            </button>
+          </div>
+          <div id="mapEngineNotice" class="loc-map-notice" role="status" aria-live="polite" hidden></div>
           <div id="locCenterPin" class="loc-center-pin" aria-hidden="true">
-            <span class="loc-pin-body">
-              <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" stroke="#FFFFFF" stroke-width="1.6"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>
-            </span>
-            <span class="loc-pin-shadow"></span>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" stroke="#FFFFFF" stroke-width="1.6"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z"/></svg>
           </div>
-          <div id="mapControls" class="loc-map-controls" role="group" aria-label="عناصر التحكم في الخريطة" hidden>
-            <button type="button" id="mapToggle3DBtn" class="loc-ctrl-btn loc-ctrl-3d" data-3d-only aria-pressed="true" aria-label="التبديل بين العرض ثلاثي وثنائي الأبعاد">3D</button>
-            <button type="button" id="mapResetNorthBtn" class="loc-ctrl-btn" data-3d-only aria-label="إعادة توجيه الخريطة شمالاً">
-              <svg class="loc-compass-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 3L15.5 12H8.5L12 3Z" fill="var(--danger)"/>
-                <path d="M12 21L8.5 12H15.5L12 21Z" fill="currentColor" opacity="0.45"/>
-              </svg>
-            </button>
-            <button type="button" id="mapFitZoneBtn" class="loc-ctrl-btn" aria-label="عرض نطاق التوصيل كاملاً" title="عرض النطاق كاملاً">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
-              </svg>
-            </button>
-            <button type="button" id="mapZoomInBtn" class="loc-ctrl-btn" aria-label="تكبير الخريطة">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
-            <button type="button" id="mapZoomOutBtn" class="loc-ctrl-btn" aria-label="تصغير الخريطة">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>
-            </button>
-          </div>
-          <div id="mapFallbackBanner" class="loc-fallback-banner" role="status" aria-live="polite" hidden>
-            <span id="mapFallbackReasonText" class="loc-fallback-reason">تم التحويل للخريطة الاحتياطية</span>
-            <button type="button" id="mapRetry3DBtn" class="loc-retry-3d-btn">إعادة محاولة 3D</button>
-          </div>
-          <div id="mapZoomHint" class="loc-zoom-hint" role="status" aria-live="polite" hidden>قرّب لرؤية المباني ثلاثية الأبعاد</div>
-          <div id="mapDebugBadge" class="loc-debug-badge" dir="ltr" hidden></div>
           <div id="mapFallbackMsg" class="loc-map-fallback" hidden>
             <strong>تعذّر تحميل الخريطة حالياً</strong>
             <span>يمكنك الضغط على «موقعي الحالي» أدناه وكتابة وصف العنوان.</span>
           </div>
         </div>
-        <div class="loc-quick-actions">
-          <button type="button" id="useMyLocationBtn" class="loc-my-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
-            <span>موقعي الحالي</span>
-          </button>
-          <a id="openInGoogleMapsBtn" class="loc-gmaps-open-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            <span>افتح في خرائط قوقل</span>
-          </a>
-        </div>
-        <div class="loc-gmaps-paste">
-          <label for="googleMapsLinkInput" class="field-label">الصق رابط موقعك من خرائط قوقل <span class="option-hint">(اختياري)</span></label>
-          <div class="loc-gmaps-paste-row">
-            <input id="googleMapsLinkInput" type="url" dir="ltr" class="field-input" placeholder="https://www.google.com/maps/@21.4727,39.9937,17z" autocomplete="off" />
-            <button type="button" id="applyGoogleLinkBtn" class="loc-gmaps-apply-btn">تطبيق</button>
-          </div>
-          <p id="googleLinkMsg" class="loc-gmaps-msg" aria-live="polite" hidden></p>
-        </div>
+        <button type="button" id="useMyLocationBtn" class="loc-my-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+          <span>موقعي الحالي</span>
+        </button>
         <p id="locStatusText" class="loc-status" aria-live="polite">حرّك الخريطة لتثبيت الدبوس على موقعك.</p>
         <div id="locOutActions" class="loc-out-actions" hidden>
           <button type="button" id="switchToPickupBtn" class="loc-switch-btn">التحويل للاستلام من الفرع</button>
@@ -4182,6 +3958,11 @@
       MAPS_URL: 'https://maps.app.goo.gl/RfSYDeoFY6FjHRsM9',
       REVIEW_URL: 'https://www.google.com/maps/place/%D8%B3%D9%8E%D9%83%D9%8E%D8%A8+%D9%83%D8%A7%D9%81%D9%8A%D9%87%E2%80%AD/@21.4727594,39.993755,17z/data=!4m18!1m9!3m8!1s0x15ea01729083ea99:0x88c3ae2519dca4f5!2z2LPZjtmD2Y7YqCDZg9in2YHZitmH!8m2!3d21.4727594!4d39.993755!9m1!1b1!16s%2Fg%2F11yv5p3mwh!3m7!1s0x15ea01729083ea99:0x88c3ae2519dca4f5!8m2!3d21.4727594!4d39.993755!9m1!1b1!16s%2Fg%2F11yv5p3mwh?entry=ttu&g_ep=EgoyMDI2MTIwMi4wIKXMDSoASAFQAw%3D%3D',
       BRANCH_COORDS: { lat: 21.4727594, lng: 39.993755 },
+      // مفتاح Google Maps JavaScript API (اتركه فارغاً لاستخدام الخريطة البديلة تلقائياً)
+      // تنبيه أمني ومالي: يجب تقييد المفتاح بنطاق الموقع (HTTP referrer) وبـ Maps JavaScript API فقط،
+      // وإضافة حد ميزانية وتنبيه فواتير (Budget Cap & Billing Alert) في Google Cloud.
+      GOOGLE_MAPS_API_KEY: '',
+      MAP_INITIAL_ZOOM: 17,
       CURRENCY: 'ر.س',
       REQUIRE_NAME: true, // اجعلها false إذا أردت أن يكون اسم العميل اختيارياً
       ORDER_MODES: ['استلام من الفرع', 'توصيل'],
@@ -4205,33 +3986,6 @@
         [21.492535, 39.991389]
       ],
       DELIVERY_ZONE_VERSION: 1,
-      // مزوّد الخريطة الافتراضي: 'maplibre' (أو 'google' فقط عند توفير مفتاح وMap ID أدناه)
-      MAP_PROVIDER: 'maplibre',
-      // تحذير أمان وفوترة (اختياري ومعطّل افتراضياً):
-      // تفعيل مزوّد Google Maps يتطلب حساب فوترة مفعّل في Google Cloud،
-      // ويجب تقييد المفتاح بنطاق موقعك فقط (HTTP referrer restriction) قبل النشر.
-      GOOGLE_MAPS_API_KEY: '',
-      GOOGLE_MAP_ID: '',
-      MAP_3D: {
-        MAPLIBRE_JS: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js',
-        MAPLIBRE_CSS: 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css',
-        RTL_PLUGIN_JS: 'https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js',
-        PMTILES_JS: 'https://cdn.jsdelivr.net/npm/pmtiles@4.4.1/dist/pmtiles.js',
-        STYLE_URL: 'https://tiles.openfreemap.org/styles/liberty',
-        STYLE_TIMEOUT_MS: 8000,
-        PITCH_3D: 55,
-        MAX_PITCH: 70,
-        INIT_ZOOM: 17,
-        MIN_ZOOM: 12,
-        MAX_ZOOM: 19,
-        BUILDINGS_MIN_ZOOM: 13,
-        BUILDINGS_RAMP_START: 13.5,
-        BUILDINGS_RAMP_END: 15,
-        BUILDING_COLOR_LIGHT: '#D9D2C7',
-        BUILDING_COLOR_DARK: '#4A4640',
-        BUILDINGS_PMTILES_URL: '',
-        DEFAULT_BUILDING_HEIGHT_M: 7
-      },
       DELIVERY_TIERS: [
         { maxMinutes: 5, fee: 5 },
         { maxMinutes: Infinity, fee: 10 }
@@ -4853,6 +4607,7 @@
     const STORAGE_NAME_KEY = 'skb_customer_name_v1';
     const STORAGE_MODE_KEY = 'skb_order_mode_v1';
     const STORAGE_LOC_KEY = 'skb_delivery_loc_v2';
+    const STORAGE_MAP_TYPE_KEY = 'skb_map_type_v1';
     const STORAGE_BANNER_KEY = 'skb_install_dismissed_v1';
     const SESSION_SPLASH_KEY = 'skb_splash_seen_v1';
 
@@ -4862,23 +4617,8 @@
     let selectedOrderMode = CONFIG.ORDER_MODES[0] || 'استلام من الفرع';
     let deliveryLocation = { lat: null, lng: null, address: '', fee: null, minutes: null, source: null, zoneVersion: null };
     let pendingLocation = { lat: null, lng: null, fee: null, minutes: null, source: null, inZone: true, calculating: false };
-    const STORAGE_MAP_MODE_KEY = 'skb_map_mode_v2';
     let leafletLoadPromise = null;
-    let mapLibreLoadPromise = null;
-    let pmTilesLoadPromise = null;
     let googleMapsLoadPromise = null;
-    let pmTilesProtocolRegistered = false;
-    let mapPreconnectAdded = false;
-    let mapResizeTimer = null;
-    let rtlPluginFailed = false;
-    let lastMapFallbackReason = '';
-    const IS_MAP_DEBUG = (() => {
-      try {
-        return new URLSearchParams(window.location.search).get('mapdebug') === '1';
-      } catch {
-        return false;
-      }
-    })();
     let deliveryMapInstance = null;
     let deliveryZonePolygon = null;
     let zoneBoundsFitted = false;
@@ -5076,7 +4816,6 @@
         const savedMode = localStorage.getItem(STORAGE_MODE_KEY);
         if (savedMode && CONFIG.ORDER_MODES.includes(savedMode)) {
           selectedOrderMode = savedMode;
-          if (isDeliveryMode()) ensureMapPreconnect();
         }
       } catch {}
 
@@ -5697,13 +5436,6 @@
         } catch {}
       }
 
-      if (id === 'locationSheet') {
-        clearTimeout(mapResizeTimer);
-        if (typeof mapEngine !== 'undefined' && mapEngine.pause) {
-          mapEngine.pause();
-        }
-      }
-
       if (id === 'locationSheet' && returnToCartAfterLoc) {
         returnToCartAfterLoc = false;
         renderCartSheet();
@@ -6049,10 +5781,6 @@
     function evaluatePendingLocation(lat, lng, immediate = false) {
       pendingLocation.lat = lat;
       pendingLocation.lng = lng;
-      const gmapsLink = document.getElementById('openInGoogleMapsBtn');
-      if (gmapsLink && typeof lat === 'number' && typeof lng === 'number') {
-        gmapsLink.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-      }
       pendingLocation.fee = null;
       pendingLocation.minutes = null;
       pendingLocation.source = null;
@@ -6110,22 +5838,11 @@
       });
     }
 
-    function ensureMapPreconnect() {
-      if (mapPreconnectAdded) return;
-      mapPreconnectAdded = true;
-      const link = document.createElement('link');
-      link.rel = 'preconnect';
-      link.href = 'https://tiles.openfreemap.org';
-      link.crossOrigin = 'anonymous';
-      document.head.appendChild(link);
-    }
-
     function setOrderMode(mode) {
       if (!CONFIG.ORDER_MODES.includes(mode)) return;
       selectedOrderMode = mode;
       try { localStorage.setItem(STORAGE_MODE_KEY, selectedOrderMode); } catch {}
       syncOrderModeUI();
-      if (isDeliveryMode()) ensureMapPreconnect();
       if (activeSheetId === 'cartSheet') {
         renderCartSheet();
       }
@@ -6150,11 +5867,462 @@
         script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
         script.async = true;
         script.onload = () => (window.L ? resolve(window.L) : reject(new Error('Leaflet missing')));
-        script.onerror = () => reject(new Error('Leaflet load failed'));
+        script.onerror = () => {
+          leafletLoadPromise = null;
+          reject(new Error('Leaflet load failed'));
+        };
         document.head.appendChild(script);
       });
       return leafletLoadPromise;
     }
+
+    function loadGoogleMapsAssets(apiKey) {
+      if (window.google && window.google.maps && (window.google.maps.importLibrary || window.google.maps.Map)) {
+        return Promise.resolve(window.google.maps);
+      }
+      if (googleMapsLoadPromise) return googleMapsLoadPromise;
+      googleMapsLoadPromise = new Promise((resolve, reject) => {
+        let settled = false;
+        const finish = (err, val) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          if (err) {
+            googleMapsLoadPromise = null;
+            reject(err);
+          } else {
+            resolve(val);
+          }
+        };
+
+        const timer = setTimeout(() => finish(new Error('Google Maps timeout')), 8000);
+
+        const script = document.createElement('script');
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&language=ar&region=SA&loading=async`;
+        script.async = true;
+        script.onload = () => {
+          if (window.google && window.google.maps) {
+            finish(null, window.google.maps);
+          } else {
+            finish(new Error('Google Maps missing'));
+          }
+        };
+        script.onerror = () => finish(new Error('Google Maps load failed'));
+        document.head.appendChild(script);
+      });
+      return googleMapsLoadPromise;
+    }
+
+    function getSavedSatellitePref() {
+      try {
+        const saved = localStorage.getItem(STORAGE_MAP_TYPE_KEY);
+        if (saved === 'map') return false;
+        if (saved === 'satellite') return true;
+      } catch {}
+      return true;
+    }
+
+    function saveSatellitePref(isSatellite) {
+      try {
+        localStorage.setItem(STORAGE_MAP_TYPE_KEY, isSatellite ? 'satellite' : 'map');
+      } catch {}
+    }
+
+    function syncMapTypeUI(isSatellite) {
+      const wrap = document.getElementById('locMapWrap');
+      const satBtn = document.getElementById('mapTypeSatBtn');
+      const roadBtn = document.getElementById('mapTypeRoadBtn');
+      if (wrap) wrap.classList.toggle('is-satellite', Boolean(isSatellite));
+      if (satBtn) satBtn.setAttribute('aria-pressed', isSatellite ? 'true' : 'false');
+      if (roadBtn) roadBtn.setAttribute('aria-pressed', isSatellite ? 'false' : 'true');
+    }
+
+    let mapNoticeTimer = null;
+    function showMapEngineNotice(msg) {
+      const el = document.getElementById('mapEngineNotice');
+      if (!el) return;
+      clearTimeout(mapNoticeTimer);
+      if (!msg) {
+        el.hidden = true;
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.hidden = false;
+      mapNoticeTimer = setTimeout(() => {
+        el.hidden = true;
+      }, 6000);
+    }
+
+    function getZoneCenterCoords() {
+      if (!hasDeliveryZone()) return { lat: 21.472759, lng: 39.993755 };
+      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+      for (const pt of CONFIG.DELIVERY_ZONE) {
+        if (pt[0] < minLat) minLat = pt[0];
+        if (pt[0] > maxLat) maxLat = pt[0];
+        if (pt[1] < minLng) minLng = pt[1];
+        if (pt[1] > maxLng) maxLng = pt[1];
+      }
+      return {
+        lat: Number(((minLat + maxLat) / 2).toFixed(6)),
+        lng: Number(((minLng + maxLng) / 2).toFixed(6))
+      };
+    }
+
+    const mapEngine = (() => {
+      let backend = null; // 'google' | 'leaflet'
+      let containerIdRef = 'deliveryMap';
+      let isSatellite = getSavedSatellitePref();
+      let moveEndListeners = [];
+      let googleAuthFailed = false;
+      let fallbackInProgress = false;
+      let initPromise = null;
+
+      // Google Maps refs
+      let gMap = null;
+      let gZoneOutline = null;
+
+      // Leaflet refs
+      let lMap = null;
+      let lSatGroup = null;
+      let lOsmLayer = null;
+
+      const emitMoveEnd = () => {
+        const c = api.getCenter();
+        if (!c) return;
+        moveEndListeners.forEach((cb) => cb(c));
+      };
+
+      const getZoneStyle = (sat) => (sat
+        ? { color: '#FFC27A', weight: 3, fillColor: '#FFC27A', fillOpacity: 0.12 }
+        : { color: '#8A5F38', weight: 2.5, fillColor: '#A87B51', fillOpacity: 0.14 }
+      );
+
+      const applyGoogleZoneStyle = (sat) => {
+        const st = getZoneStyle(sat);
+        if (deliveryZonePolygon && backend === 'google') {
+          deliveryZonePolygon.setOptions({
+            fillColor: st.fillColor,
+            fillOpacity: st.fillOpacity
+          });
+        }
+        if (gZoneOutline && backend === 'google') {
+          gZoneOutline.setOptions({
+            icons: [{
+              icon: {
+                path: 'M 0,-1 0,1',
+                strokeOpacity: 0.95,
+                strokeColor: st.color,
+                strokeWeight: st.weight,
+                scale: 3
+              },
+              offset: '0',
+              repeat: '14px'
+            }]
+          });
+        }
+      };
+
+      const applyLeafletZoneStyle = (sat) => {
+        if (!deliveryZonePolygon || backend !== 'leaflet') return;
+        const st = getZoneStyle(sat);
+        deliveryZonePolygon.setStyle({
+          color: st.color,
+          weight: st.weight,
+          dashArray: '8, 6',
+          fillColor: st.fillColor,
+          fillOpacity: st.fillOpacity
+        });
+      };
+
+      const initGoogle = async (containerId, { lat, lng }) => {
+        const key = String(CONFIG.GOOGLE_MAPS_API_KEY || '').trim();
+        const mapsNs = await loadGoogleMapsAssets(key);
+        if (googleAuthFailed) throw new Error('Google Maps auth failed');
+
+        let MapCtor = mapsNs.Map;
+        let PolygonCtor = mapsNs.Polygon;
+        let PolylineCtor = mapsNs.Polyline;
+        if (typeof mapsNs.importLibrary === 'function') {
+          const lib = await mapsNs.importLibrary('maps');
+          if (googleAuthFailed) throw new Error('Google Maps auth failed');
+          MapCtor = lib.Map || MapCtor;
+          PolygonCtor = lib.Polygon || PolygonCtor;
+          PolylineCtor = lib.Polyline || PolylineCtor;
+        }
+        if (!MapCtor) throw new Error('Google Map constructor unavailable');
+
+        const el = document.getElementById(containerId);
+        if (!el) throw new Error('Map container missing');
+        el.innerHTML = '';
+
+        const initZoom = CONFIG.MAP_INITIAL_ZOOM || 17;
+        gMap = new MapCtor(el, {
+          center: { lat, lng },
+          zoom: initZoom,
+          mapTypeId: isSatellite ? 'hybrid' : 'roadmap',
+          disableDefaultUI: true,
+          zoomControl: true,
+          gestureHandling: 'greedy',
+          clickableIcons: false,
+          tilt: 0,
+          keyboardShortcuts: false,
+          minZoom: 13,
+          maxZoom: 20
+        });
+
+        deliveryMapInstance = gMap;
+        backend = 'google';
+
+        if (hasDeliveryZone() && PolygonCtor) {
+          const paths = CONFIG.DELIVERY_ZONE.map(([la, ln]) => ({ lat: la, lng: ln }));
+          const st = getZoneStyle(isSatellite);
+          deliveryZonePolygon = new PolygonCtor({
+            paths,
+            strokeOpacity: 0,
+            fillColor: st.fillColor,
+            fillOpacity: st.fillOpacity,
+            clickable: false,
+            map: gMap
+          });
+          if (PolylineCtor) {
+            gZoneOutline = new PolylineCtor({
+              path: [...paths, paths[0]],
+              strokeOpacity: 0,
+              clickable: false,
+              map: gMap
+            });
+            applyGoogleZoneStyle(isSatellite);
+          }
+        }
+
+        gMap.addListener('idle', emitMoveEnd);
+      };
+
+      const initLeaflet = async (containerId, { lat, lng }) => {
+        const L = await loadLeafletAssets();
+        const el = document.getElementById(containerId);
+        if (!el) throw new Error('Map container missing');
+        el.innerHTML = '';
+        if (el._leaflet_id) delete el._leaflet_id;
+
+        const initZoom = CONFIG.MAP_INITIAL_ZOOM || 17;
+        lMap = L.map(containerId, {
+          zoomControl: false,
+          attributionControl: true,
+          minZoom: 13,
+          maxZoom: 19
+        }).setView([lat, lng], initZoom);
+
+        L.control.zoom({ position: 'bottomleft' }).addTo(lMap);
+
+        const esriImagery = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxNativeZoom: 18,
+            maxZoom: 19,
+            attribution: 'Tiles &copy; Esri'
+          }
+        );
+        const esriTransportation = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxNativeZoom: 18,
+            maxZoom: 19,
+            opacity: 0.9,
+            zIndex: 250
+          }
+        );
+        const esriBoundaries = L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          {
+            maxNativeZoom: 18,
+            maxZoom: 19,
+            zIndex: 260,
+            attribution: 'Labels &copy; Esri'
+          }
+        );
+        lSatGroup = L.layerGroup([esriImagery, esriTransportation, esriBoundaries]);
+
+        lOsmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        });
+
+        (isSatellite ? lSatGroup : lOsmLayer).addTo(lMap);
+
+        deliveryMapInstance = lMap;
+        backend = 'leaflet';
+
+        if (hasDeliveryZone()) {
+          const st = getZoneStyle(isSatellite);
+          deliveryZonePolygon = L.polygon(CONFIG.DELIVERY_ZONE, {
+            color: st.color,
+            weight: st.weight,
+            dashArray: '8, 6',
+            fillColor: st.fillColor,
+            fillOpacity: st.fillOpacity,
+            interactive: false
+          }).addTo(lMap);
+        }
+
+        lMap.on('moveend', emitMoveEnd);
+      };
+
+      const fallbackToLeaflet = async (reasonMsg) => {
+        if (fallbackInProgress || backend === 'leaflet') return;
+        fallbackInProgress = true;
+        try {
+          const prevCenter = api.getCenter() || getZoneCenterCoords();
+          gMap = null;
+          gZoneOutline = null;
+          deliveryMapInstance = null;
+          deliveryZonePolygon = null;
+          backend = null;
+          await initLeaflet(containerIdRef, prevCenter);
+          syncMapTypeUI(isSatellite);
+          showMapEngineNotice(reasonMsg || 'تم التبديل للخريطة البديلة تلقائياً.');
+          setTimeout(() => api.resize(), 100);
+        } finally {
+          fallbackInProgress = false;
+        }
+      };
+
+      // Google Maps global auth failure hook
+      window.gm_authFailure = () => {
+        googleAuthFailed = true;
+        if (backend === 'google') {
+          fallbackToLeaflet('تعذّر التحقق من مفتاح خرائط قوقل — تم التبديل للخريطة البديلة.').catch(() => {});
+        }
+      };
+
+      const api = {
+        async init(containerId, { lat, lng }) {
+          containerIdRef = containerId;
+          syncMapTypeUI(isSatellite);
+
+          if (backend && deliveryMapInstance) {
+            api.setCenter(lat, lng, CONFIG.MAP_INITIAL_ZOOM || 17, false);
+            return backend;
+          }
+
+          if (initPromise) return initPromise;
+
+          initPromise = (async () => {
+            const hasKey = Boolean(String(CONFIG.GOOGLE_MAPS_API_KEY || '').trim()) && !googleAuthFailed;
+            if (hasKey) {
+              try {
+                await initGoogle(containerId, { lat, lng });
+                showMapEngineNotice('');
+                return 'google';
+              } catch {
+                gMap = null;
+                gZoneOutline = null;
+                deliveryMapInstance = null;
+                deliveryZonePolygon = null;
+                backend = null;
+                await initLeaflet(containerId, { lat, lng });
+                showMapEngineNotice('تعذّر تحميل خرائط قوقل — تم التبديل للخريطة البديلة.');
+                return 'leaflet';
+              }
+            }
+            await initLeaflet(containerId, { lat, lng });
+            showMapEngineNotice('');
+            return 'leaflet';
+          })().finally(() => {
+            initPromise = null;
+          });
+
+          return initPromise;
+        },
+
+        setCenter(lat, lng, zoom, animate = false) {
+          if (backend === 'google' && gMap) {
+            if (typeof zoom === 'number') gMap.setZoom(zoom);
+            if (animate && !prefersReducedMotion()) {
+              gMap.panTo({ lat, lng });
+            } else {
+              gMap.setCenter({ lat, lng });
+            }
+          } else if (backend === 'leaflet' && lMap) {
+            const targetZoom = typeof zoom === 'number' ? zoom : lMap.getZoom();
+            lMap.setView([lat, lng], targetZoom, { animate: Boolean(animate) && !prefersReducedMotion() });
+          }
+        },
+
+        getCenter() {
+          if (backend === 'google' && gMap) {
+            const c = gMap.getCenter();
+            if (!c) return null;
+            return { lat: Number(c.lat().toFixed(6)), lng: Number(c.lng().toFixed(6)) };
+          }
+          if (backend === 'leaflet' && lMap) {
+            const c = lMap.getCenter();
+            if (!c) return null;
+            return { lat: Number(c.lat.toFixed(6)), lng: Number(c.lng.toFixed(6)) };
+          }
+          return null;
+        },
+
+        onMoveEnd(cb) {
+          if (typeof cb === 'function' && !moveEndListeners.includes(cb)) {
+            moveEndListeners.push(cb);
+          }
+        },
+
+        fitZone() {
+          if (!hasDeliveryZone()) return;
+          if (backend === 'google' && gMap && window.google && window.google.maps) {
+            const bounds = new window.google.maps.LatLngBounds();
+            CONFIG.DELIVERY_ZONE.forEach(([la, ln]) => bounds.extend({ lat: la, lng: ln }));
+            gMap.fitBounds(bounds, 24);
+            zoneBoundsFitted = true;
+          } else if (backend === 'leaflet' && lMap && deliveryZonePolygon) {
+            lMap.fitBounds(deliveryZonePolygon.getBounds(), {
+              padding: [24, 24],
+              animate: !prefersReducedMotion()
+            });
+            zoneBoundsFitted = true;
+          }
+        },
+
+        resize() {
+          if (backend === 'google' && gMap && window.google && window.google.maps && window.google.maps.event) {
+            const c = gMap.getCenter();
+            window.google.maps.event.trigger(gMap, 'resize');
+            if (c) gMap.setCenter(c);
+          } else if (backend === 'leaflet' && lMap) {
+            lMap.invalidateSize();
+          }
+        },
+
+        setSatellite(bool) {
+          isSatellite = Boolean(bool);
+          saveSatellitePref(isSatellite);
+          syncMapTypeUI(isSatellite);
+
+          if (backend === 'google' && gMap) {
+            gMap.setMapTypeId(isSatellite ? 'hybrid' : 'roadmap');
+            applyGoogleZoneStyle(isSatellite);
+          } else if (backend === 'leaflet' && lMap) {
+            if (isSatellite) {
+              if (lOsmLayer && lMap.hasLayer(lOsmLayer)) lMap.removeLayer(lOsmLayer);
+              if (lSatGroup && !lMap.hasLayer(lSatGroup)) lSatGroup.addTo(lMap);
+            } else {
+              if (lSatGroup && lMap.hasLayer(lSatGroup)) lMap.removeLayer(lSatGroup);
+              if (lOsmLayer && !lMap.hasLayer(lOsmLayer)) lOsmLayer.addTo(lMap);
+            }
+            applyLeafletZoneStyle(isSatellite);
+          }
+        }
+      };
+
+      return api;
+    })();
+
+    mapEngine.onMoveEnd((c) => {
+      evaluatePendingLocation(c.lat, c.lng, false);
+    });
 
     function setLocStatus(msg, isError = false) {
       const el = document.getElementById('locStatusText');
@@ -6163,1184 +6331,49 @@
       el.classList.toggle('is-error', isError);
     }
 
-    /* =========================================================================
-       إعداد ملف مباني Overture Maps (PMTiles) — اختياري عند تفعيل BUILDINGS_PMTILES_URL
-       =========================================================================
-       1. ثبّت أداة pmtiles CLI (https://github.com/protomaps/go-pmtiles/releases).
-       2. استخرج منطقة نطاق التوصيل (حي الراشدية + هامش أمان) من أحدث إصدار Overture:
-          pmtiles extract \
-            https://overturemaps-extras-us-west-2.s3.amazonaws.com/tiles/<RELEASE>/buildings.pmtiles \
-            ./data/buildings-rashidiyah.pmtiles \
-            --bbox=39.9761,21.4516,40.0237,21.4977
-          (استبدل <RELEASE> بتاريخ الإصدار مثل 2026-07-22.0)
-       3. ارفع الملف الناتج إلى مسار داخل موقعك مثل: ./data/buildings-rashidiyah.pmtiles
-          ثم ضع المسار في CONFIG.MAP_3D.BUILDINGS_PMTILES_URL.
-       4. شرط الاستضافة: يجب أن يدعم الخادم طلبات HTTP Range (Accept-Ranges: bytes / 206)
-          وإلا سيفشل PMTiles ويرجع الكود تلقائياً لطبقة مباني OSM.
-       ========================================================================= */
-
-    function loadMapLibreAssets() {
-      if (window.maplibregl) return Promise.resolve(window.maplibregl);
-      if (mapLibreLoadPromise) return mapLibreLoadPromise;
-
-      mapLibreLoadPromise = new Promise((resolve, reject) => {
-        if (!document.querySelector('link[data-maplibre-css]')) {
-          const css = document.createElement('link');
-          css.rel = 'stylesheet';
-          css.href = CONFIG.MAP_3D.MAPLIBRE_CSS;
-          css.dataset.maplibreCss = '1';
-          document.head.appendChild(css);
-        }
-
-        const script = document.createElement('script');
-        script.src = CONFIG.MAP_3D.MAPLIBRE_JS;
-        script.async = true;
-        script.onload = () => {
-          if (window.maplibregl) {
-            resolve(window.maplibregl);
-          } else {
-            mapLibreLoadPromise = null;
-            reject(new Error('MapLibre missing'));
-          }
-        };
-        script.onerror = () => {
-          mapLibreLoadPromise = null;
-          reject(new Error('MapLibre CDN load failed'));
-        };
-        document.head.appendChild(script);
-      });
-
-      return mapLibreLoadPromise;
-    }
-
-    function loadPMTilesAssets() {
-      if (window.pmtiles) return Promise.resolve(window.pmtiles);
-      if (pmTilesLoadPromise) return pmTilesLoadPromise;
-
-      pmTilesLoadPromise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = CONFIG.MAP_3D.PMTILES_JS;
-        script.async = true;
-        script.onload = () => {
-          if (window.pmtiles) {
-            resolve(window.pmtiles);
-          } else {
-            pmTilesLoadPromise = null;
-            reject(new Error('PMTiles global missing'));
-          }
-        };
-        script.onerror = () => {
-          pmTilesLoadPromise = null;
-          reject(new Error('PMTiles script load failed'));
-        };
-        document.head.appendChild(script);
-      });
-
-      return pmTilesLoadPromise;
-    }
-
-    function loadGoogleMapsAssets() {
-      if (window.google && window.google.maps && window.google.maps.Map) {
-        return Promise.resolve(window.google.maps);
-      }
-      if (googleMapsLoadPromise) return googleMapsLoadPromise;
-
-      googleMapsLoadPromise = new Promise((resolve, reject) => {
-        const key = (CONFIG.GOOGLE_MAPS_API_KEY || '').trim();
-        if (!key) {
-          googleMapsLoadPromise = null;
-          reject(new Error('Missing GOOGLE_MAPS_API_KEY'));
-          return;
-        }
-        const cbName = '__skbGoogleMapsReady';
-        window[cbName] = () => {
-          delete window[cbName];
-          if (window.google && window.google.maps) {
-            resolve(window.google.maps);
-          } else {
-            googleMapsLoadPromise = null;
-            reject(new Error('Google Maps API unavailable'));
-          }
-        };
-        const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=ar&region=SA&callback=${cbName}`;
-        script.async = true;
-        script.onerror = () => {
-          delete window[cbName];
-          googleMapsLoadPromise = null;
-          reject(new Error('Google Maps script failed'));
-        };
-        document.head.appendChild(script);
-      });
-
-      return googleMapsLoadPromise;
-    }
-
-    function isWebGLSupported() {
-      try {
-        const canvas = document.createElement('canvas');
-        return !!(
-          window.WebGLRenderingContext &&
-          (canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-        );
-      } catch {
-        return false;
-      }
-    }
-
-    function getFallbackPrecheckReason() {
-      if (!isWebGLSupported()) return 'WebGL غير مدعوم في هذا المتصفح';
-      if (typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 2) {
-        return `ذاكرة الجهاز منخفضة (${navigator.deviceMemory}GB)`;
-      }
-      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-      if (conn && conn.saveData === true) return 'وضع توفير البيانات (Save-Data) مفعّل';
-      return '';
-    }
-
-    function getDeliveryZoneCenter() {
-      if (!hasDeliveryZone()) return { lat: 21.472759, lng: 39.993755 };
-      let sumLat = 0;
-      let sumLng = 0;
-      CONFIG.DELIVERY_ZONE.forEach(([lat, lng]) => {
-        sumLat += lat;
-        sumLng += lng;
-      });
-      return {
-        lat: Number((sumLat / CONFIG.DELIVERY_ZONE.length).toFixed(6)),
-        lng: Number((sumLng / CONFIG.DELIVERY_ZONE.length).toFixed(6))
-      };
-    }
-
-    function getSavedMapMode() {
-      try {
-        const v = localStorage.getItem(STORAGE_MAP_MODE_KEY);
-        if (v === '2d' || v === '3d') return v;
-      } catch {}
-      return '3d';
-    }
-
-    function saveMapMode(mode) {
-      try {
-        localStorage.setItem(STORAGE_MAP_MODE_KEY, mode);
-      } catch {}
-    }
-
-    function getClosedZoneLngLatRing() {
-      if (!hasDeliveryZone()) return null;
-      const ring = CONFIG.DELIVERY_ZONE.map(([lat, lng]) => [lng, lat]);
-      const first = ring[0];
-      const last = ring[ring.length - 1];
-      if (first[0] !== last[0] || first[1] !== last[1]) {
-        ring.push([first[0], first[1]]);
-      }
-      return ring;
-    }
-
-    function isDarkColorScheme() {
-      return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    }
-
-    function setPinLifted(lifted) {
-      const pin = document.getElementById('locCenterPin');
-      if (!pin) return;
-      if (prefersReducedMotion()) {
-        pin.classList.remove('is-lifted');
-        return;
-      }
-      pin.classList.toggle('is-lifted', !!lifted);
-    }
-
-    function createBranchMarkerElement() {
-      const el = document.createElement('div');
-      el.className = 'skb-branch-marker';
-      el.setAttribute('aria-hidden', 'true');
-      el.textContent = CONFIG.BRAND_NAME || 'الفرع';
-      return el;
-    }
-
-    function showFallbackBanner(reason) {
-      lastMapFallbackReason = reason || '';
-      if (reason) {
-        console.warn('[سَكَب كافيه] تم الرجوع إلى Leaflet:', reason);
-      }
-      const banner = document.getElementById('mapFallbackBanner');
-      const text = document.getElementById('mapFallbackReasonText');
-      if (!banner || !text) return;
-      if (!reason || mapEngine.type !== 'leaflet') {
-        banner.hidden = true;
-        return;
-      }
-      text.textContent = `خريطة ثنائية الأبعاد (${reason})`;
-      banner.hidden = false;
-    }
-
-    function updateZoomHintUI(zoom) {
-      const hint = document.getElementById('mapZoomHint');
-      if (!hint) return;
-      const show = mapEngine.type === 'maplibre' && mapEngine.is3D() && typeof zoom === 'number' && zoom < 14.5;
-      hint.hidden = !show;
-    }
-
-    function syncMapControlsUI() {
-      const wrap = document.getElementById('mapControls');
-      if (!wrap) return;
-      const ready = !!mapEngine.type;
-      wrap.hidden = !ready;
-      if (!ready) return;
-
-      const supports3D = mapEngine.type === 'maplibre' || mapEngine.type === 'google';
-      wrap.querySelectorAll('[data-3d-only]').forEach((btn) => {
-        btn.hidden = !supports3D;
-      });
-
-      const btn3d = document.getElementById('mapToggle3DBtn');
-      if (btn3d && supports3D) {
-        const active3D = mapEngine.is3D();
-        btn3d.setAttribute('aria-pressed', active3D ? 'true' : 'false');
-        btn3d.textContent = active3D ? '3D' : '2D';
-      }
-
-      if (mapEngine.type !== 'leaflet') {
-        const banner = document.getElementById('mapFallbackBanner');
-        if (banner) banner.hidden = true;
-      }
-    }
-
-    function updateCompassUI(bearing) {
-      const icon = document.querySelector('#mapResetNorthBtn .loc-compass-icon');
-      if (!icon) return;
-      icon.style.transform = `rotate(${-bearing}deg)`;
-    }
-
-    function parseGoogleMapsUrl(raw) {
-      const text = (raw || '').trim();
-      if (!text) return { status: 'empty' };
-
-      if (/(?:maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(text)) {
-        return { status: 'short' };
-      }
-
-      const validPair = (latStr, lngStr) => {
-        const lat = Number(latStr);
-        const lng = Number(lngStr);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-        if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
-        return { status: 'ok', lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
-      };
-
-      let m = text.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
-      if (m) { const p = validPair(m[1], m[2]); if (p) return p; }
-
-      m = text.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
-      if (m) { const p = validPair(m[1], m[2]); if (p) return p; }
-
-      m = text.match(/[?&](?:q|query)=(?:loc:)?(-?\d+(?:\.\d+)?)(?:%2C|,)\s*(-?\d+(?:\.\d+)?)/i);
-      if (m) { const p = validPair(m[1], m[2]); if (p) return p; }
-
-      m = text.match(/[?&]ll=(-?\d+(?:\.\d+)?)(?:%2C|,)\s*(-?\d+(?:\.\d+)?)/i);
-      if (m) { const p = validPair(m[1], m[2]); if (p) return p; }
-
-      m = text.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-      if (m) { const p = validPair(m[1], m[2]); if (p) return p; }
-
-      return { status: 'invalid' };
-    }
-
-    const mapEngine = (() => {
-      let engineType = null;
-      let moveEndCb = null;
-      let is3DMode = getSavedMapMode() === '3d';
-      let initPromise = null;
-      let colorSchemeListenerBound = false;
-      let branchMarker = null;
-      let activeExtrusionLayerId = null;
-      let extrusionOrigin = 'none';
-      let osmExtrusionLayerId = null;
-      let lastContainerId = 'deliveryMap';
-
-      function updateDebugBadge() {
-        if (!IS_MAP_DEBUG) return;
-        const badge = document.getElementById('mapDebugBadge');
-        if (!badge) return;
-        badge.hidden = false;
-
-        let zoomStr = '-';
-        let pitchStr = '-';
-        let buildingCount = '-';
-
-        if (engineType === 'maplibre' && deliveryMapInstance) {
-          zoomStr = deliveryMapInstance.getZoom().toFixed(2);
-          pitchStr = `${Math.round(deliveryMapInstance.getPitch())}°`;
-          if (activeExtrusionLayerId && deliveryMapInstance.getLayer(activeExtrusionLayerId)) {
-            try {
-              const feats = deliveryMapInstance.queryRenderedFeatures({ layers: [activeExtrusionLayerId] });
-              buildingCount = String(feats.length);
-            } catch {
-              buildingCount = 'err';
-            }
-          }
-        } else if (engineType === 'leaflet' && deliveryMapInstance) {
-          zoomStr = String(deliveryMapInstance.getZoom());
-          pitchStr = '0°';
-        } else if (engineType === 'google' && deliveryMapInstance) {
-          zoomStr = String(deliveryMapInstance.getZoom());
-          pitchStr = `${Math.round(deliveryMapInstance.getTilt() || 0)}°`;
-        }
-
-        badge.textContent =
-          `engine: ${engineType || 'none'} | fallback: ${lastMapFallbackReason || 'none'}\n` +
-          `zoom: ${zoomStr} | pitch: ${pitchStr}\n` +
-          `extrusion: ${activeExtrusionLayerId || 'none'} (${extrusionOrigin}) | buildings: ${buildingCount}`;
-      }
-
-      function applyBuildingTheme(map) {
-        if (!map || !map.isStyleLoaded()) return;
-        const dark = isDarkColorScheme();
-        const color = dark ? CONFIG.MAP_3D.BUILDING_COLOR_DARK : CONFIG.MAP_3D.BUILDING_COLOR_LIGHT;
-        const style = map.getStyle();
-        if (!style || !Array.isArray(style.layers)) return;
-
-        style.layers.forEach((layer) => {
-          if (layer.type === 'fill-extrusion') {
-            try {
-              map.setPaintProperty(layer.id, 'fill-extrusion-color', color);
-              map.setPaintProperty(layer.id, 'fill-extrusion-opacity', 0.88);
-              map.setPaintProperty(layer.id, 'fill-extrusion-vertical-gradient', true);
-            } catch {}
-          }
-        });
-
-        try {
-          map.setLight({
-            anchor: 'viewport',
-            color: dark ? '#FFF4E4' : '#FFFFFF',
-            intensity: dark ? 0.36 : 0.46,
-            position: [1.15, 210, 30]
-          });
-        } catch {}
-      }
-
-      function applyArabicLabels(map) {
-        const style = map.getStyle();
-        if (!style || !Array.isArray(style.layers)) return;
-        const textExpr = rtlPluginFailed
-          ? ['coalesce', ['get', 'name:latin'], ['get', 'name:en'], ['get', 'name']]
-          : ['coalesce', ['get', 'name:ar'], ['get', 'name']];
-
-        style.layers.forEach((layer) => {
-          if (layer.type === 'symbol' && layer.layout && layer.layout['text-field']) {
-            try {
-              map.setLayoutProperty(layer.id, 'text-field', textExpr);
-            } catch {}
-          }
-        });
-      }
-
-      function setup3DBuildings(map) {
-        const style = map.getStyle();
-        if (!style || !Array.isArray(style.layers)) return;
-
-        const minZ = CONFIG.MAP_3D.BUILDINGS_MIN_ZOOM;
-        const rampStart = CONFIG.MAP_3D.BUILDINGS_RAMP_START;
-        const rampEnd = CONFIG.MAP_3D.BUILDINGS_RAMP_END;
-        const defaultH = CONFIG.MAP_3D.DEFAULT_BUILDING_HEIGHT_M || 7;
-        const dark = isDarkColorScheme();
-        const buildingColor = dark ? CONFIG.MAP_3D.BUILDING_COLOR_DARK : CONFIG.MAP_3D.BUILDING_COLOR_LIGHT;
-
-        const heightExpr = [
-          'interpolate', ['linear'], ['zoom'],
-          rampStart, 0,
-          rampEnd, ['max', ['coalesce', ['get', 'render_height'], defaultH], defaultH]
-        ];
-        const baseExpr = [
-          'interpolate', ['linear'], ['zoom'],
-          rampStart, 0,
-          rampEnd, ['coalesce', ['get', 'render_min_height'], 0]
-        ];
-
-        const existingExtrusion = style.layers.find((l) => l.type === 'fill-extrusion');
-        if (existingExtrusion) {
-          osmExtrusionLayerId = existingExtrusion.id;
-          activeExtrusionLayerId = existingExtrusion.id;
-          extrusionOrigin = 'existing';
-          try {
-            map.setLayerZoomRange(existingExtrusion.id, minZ, 24);
-            map.setPaintProperty(existingExtrusion.id, 'fill-extrusion-height', heightExpr);
-            map.setPaintProperty(existingExtrusion.id, 'fill-extrusion-base', baseExpr);
-            map.setPaintProperty(existingExtrusion.id, 'fill-extrusion-color', buildingColor);
-            map.setPaintProperty(existingExtrusion.id, 'fill-extrusion-opacity', 0.88);
-            map.setPaintProperty(existingExtrusion.id, 'fill-extrusion-vertical-gradient', true);
-          } catch {}
-        } else {
-          const vectorEntry = Object.entries(style.sources || {}).find(([, src]) => src && src.type === 'vector');
-          if (vectorEntry) {
-            const vectorSourceId = vectorEntry[0];
-            const firstLabelLayer = style.layers.find(
-              (l) => l.type === 'symbol' && l.layout && l.layout['text-field']
-            );
-            try {
-              map.addLayer(
-                {
-                  id: 'building-3d',
-                  type: 'fill-extrusion',
-                  source: vectorSourceId,
-                  'source-layer': 'building',
-                  minzoom: minZ,
-                  paint: {
-                    'fill-extrusion-color': buildingColor,
-                    'fill-extrusion-height': heightExpr,
-                    'fill-extrusion-base': baseExpr,
-                    'fill-extrusion-opacity': 0.88,
-                    'fill-extrusion-vertical-gradient': true
-                  }
-                },
-                firstLabelLayer ? firstLabelLayer.id : undefined
-              );
-              osmExtrusionLayerId = 'building-3d';
-              activeExtrusionLayerId = 'building-3d';
-              extrusionOrigin = 'added';
-            } catch {}
-          }
-        }
-
-        applyBuildingTheme(map);
-      }
-
-      async function trySetupOverturePMTiles(map, maplibregl) {
-        const rawUrl = (CONFIG.MAP_3D.BUILDINGS_PMTILES_URL || '').trim();
-        if (!rawUrl) return;
-
-        try {
-          const pmtilesLib = await loadPMTilesAssets();
-          const resolvedUrl = new URL(rawUrl, window.location.href).href;
-
-          if (!pmTilesProtocolRegistered) {
-            const protocol = new pmtilesLib.Protocol({ metadata: true });
-            maplibregl.addProtocol('pmtiles', protocol.tile);
-            pmTilesProtocolRegistered = true;
-          }
-
-          const archive = new pmtilesLib.PMTiles(resolvedUrl);
-          const meta = await archive.getMetadata();
-          const vectorLayers = Array.isArray(meta && meta.vector_layers) ? meta.vector_layers : [];
-          if (!vectorLayers.length) throw new Error('PMTiles has no vector_layers');
-
-          const targetLayer =
-            vectorLayers.find((l) => /building/i.test(l.id)) || vectorLayers[0];
-          const sourceLayerName = targetLayer.id;
-          const fieldKeys = Object.keys(targetLayer.fields || {});
-
-          const findField = (candidates) =>
-            candidates.find((c) => fieldKeys.includes(c)) || null;
-
-          const heightField = findField(['height', 'render_height', 'building_height']);
-          const floorsField = findField(['num_floors', 'building:levels', 'levels', 'floors']);
-          const minHeightField = findField(['min_height', 'render_min_height']);
-          const defaultH = CONFIG.MAP_3D.DEFAULT_BUILDING_HEIGHT_M || 7;
-
-          let computedHeight = defaultH;
-          if (floorsField) {
-            computedHeight = [
-              'case',
-              ['>', ['to-number', ['get', floorsField], 0], 0],
-              ['*', ['to-number', ['get', floorsField], 0], 3.2],
-              defaultH
-            ];
-          }
-          if (heightField) {
-            computedHeight = [
-              'case',
-              ['>', ['to-number', ['get', heightField], 0], 0],
-              ['to-number', ['get', heightField], defaultH],
-              computedHeight
-            ];
-          }
-
-          const heightExpr = [
-            'interpolate', ['linear'], ['zoom'],
-            CONFIG.MAP_3D.BUILDINGS_RAMP_START, 0,
-            CONFIG.MAP_3D.BUILDINGS_RAMP_END, computedHeight
-          ];
-          const baseExpr = minHeightField
-            ? [
-                'interpolate', ['linear'], ['zoom'],
-                CONFIG.MAP_3D.BUILDINGS_RAMP_START, 0,
-                CONFIG.MAP_3D.BUILDINGS_RAMP_END, ['to-number', ['get', minHeightField], 0]
-              ]
-            : 0;
-
-          if (!map || !map.getStyle()) return;
-
-          map.addSource('skb-overture-buildings-src', {
-            type: 'vector',
-            url: `pmtiles://${resolvedUrl}`,
-            attribution: 'Overture Maps · © OpenStreetMap contributors'
-          });
-
-          const firstLabelLayer = (map.getStyle().layers || []).find(
-            (l) => l.type === 'symbol' && l.layout && l.layout['text-field']
-          );
-          const dark = isDarkColorScheme();
-
-          map.addLayer(
-            {
-              id: 'skb-overture-buildings',
-              type: 'fill-extrusion',
-              source: 'skb-overture-buildings-src',
-              'source-layer': sourceLayerName,
-              minzoom: CONFIG.MAP_3D.BUILDINGS_MIN_ZOOM,
-              paint: {
-                'fill-extrusion-color': dark ? CONFIG.MAP_3D.BUILDING_COLOR_DARK : CONFIG.MAP_3D.BUILDING_COLOR_LIGHT,
-                'fill-extrusion-height': heightExpr,
-                'fill-extrusion-base': baseExpr,
-                'fill-extrusion-opacity': 0.88,
-                'fill-extrusion-vertical-gradient': true
-              }
-            },
-            firstLabelLayer ? firstLabelLayer.id : undefined
-          );
-
-          if (osmExtrusionLayerId && map.getLayer(osmExtrusionLayerId)) {
-            map.setLayoutProperty(osmExtrusionLayerId, 'visibility', 'none');
-          }
-
-          activeExtrusionLayerId = 'skb-overture-buildings';
-          extrusionOrigin = `pmtiles:${sourceLayerName}`;
-          updateDebugBadge();
-        } catch (err) {
-          console.warn('[سَكَب كافيه] تعذّر تحميل مباني Overture PMTiles — الاعتماد على طبقة OSM:', err);
-          if (osmExtrusionLayerId && map && map.getLayer(osmExtrusionLayerId)) {
-            try { map.setLayoutProperty(osmExtrusionLayerId, 'visibility', 'visible'); } catch {}
-          }
-        }
-      }
-
-      function setupDeliveryZoneLayers(map) {
-        const ring = getClosedZoneLngLatRing();
-        if (!ring) return;
-
-        const worldRing = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
-        if (!map.getSource('skb-outside-mask')) {
-          map.addSource('skb-outside-mask', {
-            type: 'geojson',
-            data: {
-              type: 'Feature',
-              geometry: { type: 'Polygon', coordinates: [worldRing, ring] }
-            }
-          });
-          map.addLayer({
-            id: 'skb-outside-mask-fill',
-            type: 'fill',
-            source: 'skb-outside-mask',
-            paint: { 'fill-color': '#0D0D0D', 'fill-opacity': 0.10 }
-          });
-        }
-
-        if (!map.getSource('skb-delivery-zone')) {
-          map.addSource('skb-delivery-zone', {
-            type: 'geojson',
-            data: {
-              type: 'Feature',
-              geometry: { type: 'Polygon', coordinates: [ring] }
-            }
-          });
-
-          const firstLabelLayer = (map.getStyle().layers || []).find(
-            (l) => l.type === 'symbol' && l.layout && l.layout['text-field']
-          );
-          const beforeId = firstLabelLayer ? firstLabelLayer.id : undefined;
-
-          map.addLayer(
-            {
-              id: 'skb-delivery-zone-fill',
-              type: 'fill',
-              source: 'skb-delivery-zone',
-              paint: { 'fill-color': '#A87B51', 'fill-opacity': 0.14 }
-            },
-            beforeId
-          );
-
-          map.addLayer(
-            {
-              id: 'skb-delivery-zone-line',
-              type: 'line',
-              source: 'skb-delivery-zone',
-              paint: {
-                'line-color': '#8A5F38',
-                'line-width': 2.5,
-                'line-dasharray': [3, 2]
-              }
-            },
-            beforeId
-          );
-        }
-      }
-
-      function bindColorSchemeWatcher() {
-        if (colorSchemeListenerBound || !window.matchMedia) return;
-        colorSchemeListenerBound = true;
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onChange = () => {
-          if (engineType === 'maplibre' && deliveryMapInstance) {
-            applyBuildingTheme(deliveryMapInstance);
-          }
-        };
-        if (typeof mq.addEventListener === 'function') {
-          mq.addEventListener('change', onChange);
-        } else if (typeof mq.addListener === 'function') {
-          mq.addListener(onChange);
-        }
-      }
-
-      function teardownCurrentMap(containerId) {
-        if (branchMarker && typeof branchMarker.remove === 'function') {
-          try { branchMarker.remove(); } catch {}
-        } else if (branchMarker && typeof branchMarker.setMap === 'function') {
-          try { branchMarker.setMap(null); } catch {}
-        }
-        branchMarker = null;
-
-        if (deliveryMapInstance && typeof deliveryMapInstance.remove === 'function') {
-          try { deliveryMapInstance.remove(); } catch {}
-        }
-        deliveryMapInstance = null;
-        deliveryZonePolygon = null;
-        engineType = null;
-        activeExtrusionLayerId = null;
-        osmExtrusionLayerId = null;
-        extrusionOrigin = 'none';
-
-        const container = document.getElementById(containerId);
-        if (container) container.innerHTML = '';
-      }
-
-      function initLeafletEngine(containerId, initLat, initLng, fallbackReason = '') {
-        return loadLeafletAssets().then((L) => {
-          teardownCurrentMap(containerId);
-          const map = L.map(containerId, { zoomControl: false, attributionControl: true })
-            .setView([initLat, initLng], 16);
-
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '© OpenStreetMap'
-          }).addTo(map);
-
-          if (hasDeliveryZone()) {
-            deliveryZonePolygon = L.polygon(CONFIG.DELIVERY_ZONE, {
-              color: '#8A5F38',
-              weight: 2.5,
-              dashArray: '8, 6',
-              fillColor: '#A87B51',
-              fillOpacity: 0.14
-            }).addTo(map);
-          }
-
-          if (CONFIG.BRANCH_COORDS && typeof CONFIG.BRANCH_COORDS.lat === 'number') {
-            branchMarker = L.marker([CONFIG.BRANCH_COORDS.lat, CONFIG.BRANCH_COORDS.lng], {
-              interactive: false,
-              zIndexOffset: -100,
-              icon: L.divIcon({
-                className: '',
-                html: createBranchMarkerElement().outerHTML,
-                iconSize: null,
-                iconAnchor: [30, 12]
-              })
-            }).addTo(map);
-          }
-
-          map.on('movestart', () => setPinLifted(true));
-          map.on('moveend', () => {
-            setPinLifted(false);
-            updateDebugBadge();
-            if (moveEndCb) {
-              const c = map.getCenter();
-              moveEndCb(Number(c.lat.toFixed(6)), Number(c.lng.toFixed(6)));
-            }
-          });
-
-          deliveryMapInstance = map;
-          engineType = 'leaflet';
-          syncMapControlsUI();
-          updateZoomHintUI(null);
-          showFallbackBanner(fallbackReason || lastMapFallbackReason);
-          updateDebugBadge();
-          return 'leaflet';
-        });
-      }
-
-      function initGoogleEngine(containerId, initLat, initLng) {
-        const mapId = (CONFIG.GOOGLE_MAP_ID || '').trim();
-        if (!mapId) return Promise.reject(new Error('Missing GOOGLE_MAP_ID'));
-
-        return loadGoogleMapsAssets().then((gmaps) => {
-          teardownCurrentMap(containerId);
-          const el = document.getElementById(containerId);
-          const map = new gmaps.Map(el, {
-            center: { lat: initLat, lng: initLng },
-            zoom: CONFIG.MAP_3D.INIT_ZOOM,
-            mapId,
-            tilt: is3DMode ? CONFIG.MAP_3D.PITCH_3D : 0,
-            heading: 0,
-            disableDefaultUI: true,
-            gestureHandling: 'greedy'
-          });
-
-          if (hasDeliveryZone()) {
-            deliveryZonePolygon = new gmaps.Polygon({
-              paths: CONFIG.DELIVERY_ZONE.map(([lat, lng]) => ({ lat, lng })),
-              strokeColor: '#8A5F38',
-              strokeOpacity: 0.9,
-              strokeWeight: 2.5,
-              fillColor: '#A87B51',
-              fillOpacity: 0.14,
-              map
-            });
-          }
-
-          if (CONFIG.BRANCH_COORDS && typeof CONFIG.BRANCH_COORDS.lat === 'number') {
-            branchMarker = new gmaps.Marker({
-              position: { lat: CONFIG.BRANCH_COORDS.lat, lng: CONFIG.BRANCH_COORDS.lng },
-              map,
-              clickable: false,
-              title: CONFIG.BRAND_NAME || 'الفرع'
-            });
-          }
-
-          map.addListener('dragstart', () => setPinLifted(true));
-          map.addListener('idle', () => {
-            setPinLifted(false);
-            updateDebugBadge();
-            if (moveEndCb) {
-              const c = map.getCenter();
-              if (c) moveEndCb(Number(c.lat().toFixed(6)), Number(c.lng().toFixed(6)));
-            }
-          });
-          map.addListener('heading_changed', () => updateCompassUI(map.getHeading() || 0));
-
-          deliveryMapInstance = map;
-          engineType = 'google';
-          lastMapFallbackReason = '';
-          syncMapControlsUI();
-          updateZoomHintUI(null);
-          updateDebugBadge();
-          return 'google';
-        });
-      }
-
-      function initMapLibreEngine(containerId, initLat, initLng) {
-        return loadMapLibreAssets().then((maplibregl) => {
-          if (typeof maplibregl.setRTLTextPlugin === 'function') {
-            const status = typeof maplibregl.getRTLTextPluginStatus === 'function'
-              ? maplibregl.getRTLTextPluginStatus()
-              : 'unavailable';
-            if (status === 'unavailable') {
-              try {
-                const res = maplibregl.setRTLTextPlugin(CONFIG.MAP_3D.RTL_PLUGIN_JS, true);
-                if (res && typeof res.catch === 'function') {
-                  res.catch(() => {
-                    rtlPluginFailed = true;
-                    if (engineType === 'maplibre' && deliveryMapInstance && deliveryMapInstance.isStyleLoaded()) {
-                      applyArabicLabels(deliveryMapInstance);
-                    }
-                  });
-                }
-              } catch {
-                rtlPluginFailed = true;
-              }
-            }
-          }
-
-          return new Promise((resolve, reject) => {
-            teardownCurrentMap(containerId);
-
-            let settled = false;
-            let styleLoaded = false;
-            let map = null;
-
-            const failAndCleanup = (reason) => {
-              if (settled) return;
-              settled = true;
-              clearTimeout(timeoutId);
-              try { if (map) map.remove(); } catch {}
-              deliveryMapInstance = null;
-              engineType = null;
-              reject(new Error(reason));
-            };
-
-            const timeoutId = setTimeout(() => {
-              if (!styleLoaded) failAndCleanup('انتهت مهلة تحميل الستايل (8 ثوانٍ)');
-            }, CONFIG.MAP_3D.STYLE_TIMEOUT_MS);
-
-            try {
-              map = new maplibregl.Map({
-                container: containerId,
-                style: CONFIG.MAP_3D.STYLE_URL,
-                center: [initLng, initLat],
-                zoom: CONFIG.MAP_3D.INIT_ZOOM,
-                minZoom: CONFIG.MAP_3D.MIN_ZOOM,
-                maxZoom: CONFIG.MAP_3D.MAX_ZOOM,
-                pitch: is3DMode ? CONFIG.MAP_3D.PITCH_3D : 0,
-                maxPitch: CONFIG.MAP_3D.MAX_PITCH,
-                bearing: 0,
-                dragRotate: true,
-                touchZoomRotate: true,
-                touchPitch: false,
-                attributionControl: false
-              });
-            } catch {
-              failAndCleanup('فشل إنشاء سياق WebGL');
-              return;
-            }
-
-            map.addControl(
-              new maplibregl.AttributionControl({
-                compact: true,
-                customAttribution: 'OpenFreeMap © OpenMapTiles Data from OpenStreetMap'
-              }),
-              'bottom-left'
-            );
-
-            map.on('error', (ev) => {
-              const err = ev && ev.error ? ev.error : ev;
-              const errUrl = (err && err.url) || '';
-              const errMsg = (err && err.message) ? String(err.message) : '';
-              const isStyleUrlError =
-                !styleLoaded &&
-                (
-                  (errUrl && errUrl.indexOf(CONFIG.MAP_3D.STYLE_URL) !== -1) ||
-                  (!ev.sourceId && /Failed to fetch|NetworkError|status\s+[45]\d\d/i.test(errMsg))
-                );
-
-              if (isStyleUrlError) {
-                failAndCleanup(`فشل تحميل الستايل (${errMsg || 'خطأ شبكة'})`);
-              } else {
-                console.warn('[سَكَب كافيه] تحذير غير حرج من MapLibre:', errMsg || ev);
-              }
-            });
-
-            map.on('webglcontextlost', (e) => {
-              if (e && typeof e.preventDefault === 'function') e.preventDefault();
-              const cur = engineType === 'maplibre' && deliveryMapInstance
-                ? deliveryMapInstance.getCenter()
-                : { lat: initLat, lng: initLng };
-              initPromise = initLeafletEngine(containerId, cur.lat, cur.lng, 'فُقد سياق WebGL').catch(() => {});
-            });
-
-            map.on('style.load', () => {
-              if (settled) return;
-              styleLoaded = true;
-              settled = true;
-              clearTimeout(timeoutId);
-
-              setup3DBuildings(map);
-              setupDeliveryZoneLayers(map);
-              applyArabicLabels(map);
-              bindColorSchemeWatcher();
-
-              if (CONFIG.BRANCH_COORDS && typeof CONFIG.BRANCH_COORDS.lat === 'number') {
-                branchMarker = new maplibregl.Marker({
-                  element: createBranchMarkerElement(),
-                  anchor: 'bottom'
-                })
-                  .setLngLat([CONFIG.BRANCH_COORDS.lng, CONFIG.BRANCH_COORDS.lat])
-                  .addTo(map);
-              }
-
-              map.on('movestart', () => setPinLifted(true));
-              map.on('moveend', () => {
-                setPinLifted(false);
-                updateZoomHintUI(map.getZoom());
-                updateDebugBadge();
-                if (moveEndCb) {
-                  const c = map.getCenter();
-                  moveEndCb(Number(c.lat.toFixed(6)), Number(c.lng.toFixed(6)));
-                }
-              });
-              map.on('zoomend', () => {
-                updateZoomHintUI(map.getZoom());
-                updateDebugBadge();
-              });
-              map.on('idle', updateDebugBadge);
-              map.on('rotate', () => updateCompassUI(map.getBearing()));
-
-              deliveryMapInstance = map;
-              engineType = 'maplibre';
-              lastMapFallbackReason = '';
-              updateCompassUI(map.getBearing());
-              syncMapControlsUI();
-              updateZoomHintUI(map.getZoom());
-              updateDebugBadge();
-
-              trySetupOverturePMTiles(map, maplibregl);
-
-              resolve('maplibre');
-            });
-          });
-        });
-      }
-
-      return {
-        get type() {
-          return engineType;
-        },
-
-        init(containerId, { lat, lng }, { force3DRetry = false } = {}) {
-          lastContainerId = containerId;
-          if (!force3DRetry && deliveryMapInstance && engineType) {
-            return Promise.resolve(engineType);
-          }
-          if (!force3DRetry && initPromise) return initPromise;
-
-          const useGoogle =
-            !force3DRetry &&
-            CONFIG.MAP_PROVIDER === 'google' &&
-            (CONFIG.GOOGLE_MAPS_API_KEY || '').trim() &&
-            (CONFIG.GOOGLE_MAP_ID || '').trim();
-
-          if (useGoogle) {
-            initPromise = initGoogleEngine(containerId, lat, lng)
-              .catch((err) => {
-                console.warn('[سَكَب كافيه] فشل مزوّد خرائط قوقل — الرجوع إلى MapLibre:', err);
-                return initMapLibreEngine(containerId, lat, lng);
-              })
-              .catch((err) => initLeafletEngine(containerId, lat, lng, err && err.message ? err.message : 'تعذّر تحميل MapLibre'))
-              .catch((err) => {
-                initPromise = null;
-                throw err;
-              });
-            return initPromise;
-          }
-
-          const precheckReason = force3DRetry ? (isWebGLSupported() ? '' : 'WebGL غير مدعوم') : getFallbackPrecheckReason();
-          if (precheckReason) {
-            initPromise = initLeafletEngine(containerId, lat, lng, precheckReason).catch((err) => {
-              initPromise = null;
-              throw err;
-            });
-            return initPromise;
-          }
-
-          initPromise = initMapLibreEngine(containerId, lat, lng)
-            .catch((err) => initLeafletEngine(containerId, lat, lng, err && err.message ? err.message : 'تعذّر تحميل MapLibre'))
-            .catch((err) => {
-              initPromise = null;
-              throw err;
-            });
-          return initPromise;
-        },
-
-        retry3D() {
-          const c = this.getCenter() || getDeliveryZoneCenter();
-          initPromise = null;
-          return this.init(lastContainerId, { lat: c.lat, lng: c.lng }, { force3DRetry: true });
-        },
-
-        setCenter(lat, lng, zoom, animate = true) {
-          if (!deliveryMapInstance) return;
-          const shouldAnim = animate && !prefersReducedMotion();
-          const targetZoom = typeof zoom === 'number' ? zoom : CONFIG.MAP_3D.INIT_ZOOM;
-
-          if (engineType === 'maplibre') {
-            if (shouldAnim) {
-              deliveryMapInstance.easeTo({ center: [lng, lat], zoom: targetZoom, duration: 500 });
-            } else {
-              deliveryMapInstance.jumpTo({ center: [lng, lat], zoom: targetZoom });
-            }
-            updateZoomHintUI(targetZoom);
-          } else if (engineType === 'leaflet') {
-            deliveryMapInstance.setView([lat, lng], Math.min(targetZoom, 19), { animate: shouldAnim });
-          } else if (engineType === 'google') {
-            if (shouldAnim) {
-              deliveryMapInstance.panTo({ lat, lng });
-            } else {
-              deliveryMapInstance.setCenter({ lat, lng });
-            }
-            deliveryMapInstance.setZoom(targetZoom);
-          }
-          updateDebugBadge();
-        },
-
-        getCenter() {
-          if (!deliveryMapInstance) return null;
-          if (engineType === 'google') {
-            const c = deliveryMapInstance.getCenter();
-            return c ? { lat: Number(c.lat().toFixed(6)), lng: Number(c.lng().toFixed(6)) } : null;
-          }
-          const c = deliveryMapInstance.getCenter();
-          return { lat: Number(c.lat.toFixed(6)), lng: Number(c.lng.toFixed(6)) };
-        },
-
-        fitZone() {
-          if (!deliveryMapInstance || !hasDeliveryZone()) return;
-          if (engineType === 'maplibre') {
-            const ring = getClosedZoneLngLatRing();
-            if (!ring || !window.maplibregl) return;
-            const bounds = ring.reduce(
-              (b, coord) => b.extend(coord),
-              new window.maplibregl.LngLatBounds(ring[0], ring[0])
-            );
-            deliveryMapInstance.fitBounds(bounds, {
-              padding: 28,
-              pitch: 0,
-              duration: prefersReducedMotion() ? 0 : 450
-            });
-          } else if (engineType === 'leaflet' && deliveryZonePolygon) {
-            deliveryMapInstance.fitBounds(deliveryZonePolygon.getBounds(), { padding: [20, 20] });
-          } else if (engineType === 'google' && window.google && window.google.maps) {
-            const bounds = new window.google.maps.LatLngBounds();
-            CONFIG.DELIVERY_ZONE.forEach(([lat, lng]) => bounds.extend({ lat, lng }));
-            deliveryMapInstance.setTilt(0);
-            deliveryMapInstance.fitBounds(bounds, 28);
-          }
-        },
-
-        onMoveEnd(cb) {
-          moveEndCb = cb;
-        },
-
-        resize() {
-          if (!deliveryMapInstance) return;
-          if (engineType === 'maplibre') {
-            deliveryMapInstance.resize();
-          } else if (engineType === 'leaflet') {
-            deliveryMapInstance.invalidateSize();
-          }
-          updateDebugBadge();
-        },
-
-        set3D(enabled, animate = true) {
-          is3DMode = !!enabled;
-          saveMapMode(is3DMode ? '3d' : '2d');
-          syncMapControlsUI();
-          if (engineType === 'maplibre' && deliveryMapInstance) {
-            const targetPitch = is3DMode ? CONFIG.MAP_3D.PITCH_3D : 0;
-            deliveryMapInstance.easeTo({
-              pitch: targetPitch,
-              duration: animate && !prefersReducedMotion() ? 450 : 0
-            });
-            updateZoomHintUI(deliveryMapInstance.getZoom());
-          } else if (engineType === 'google' && deliveryMapInstance) {
-            deliveryMapInstance.setTilt(is3DMode ? CONFIG.MAP_3D.PITCH_3D : 0);
-          }
-          updateDebugBadge();
-        },
-
-        is3D() {
-          return is3DMode;
-        },
-
-        resetNorth() {
-          if (engineType === 'maplibre' && deliveryMapInstance) {
-            deliveryMapInstance.easeTo({
-              bearing: 0,
-              duration: prefersReducedMotion() ? 0 : 350
-            });
-          } else if (engineType === 'google' && deliveryMapInstance) {
-            deliveryMapInstance.setHeading(0);
-          }
-        },
-
-        zoomIn() {
-          if (!deliveryMapInstance) return;
-          if (engineType === 'maplibre') {
-            deliveryMapInstance.zoomIn({ duration: prefersReducedMotion() ? 0 : 220 });
-          } else if (engineType === 'leaflet') {
-            deliveryMapInstance.zoomIn();
-          } else if (engineType === 'google') {
-            deliveryMapInstance.setZoom((deliveryMapInstance.getZoom() || 16) + 1);
-          }
-        },
-
-        zoomOut() {
-          if (!deliveryMapInstance) return;
-          if (engineType === 'maplibre') {
-            deliveryMapInstance.zoomOut({ duration: prefersReducedMotion() ? 0 : 220 });
-          } else if (engineType === 'leaflet') {
-            deliveryMapInstance.zoomOut();
-          } else if (engineType === 'google') {
-            deliveryMapInstance.setZoom((deliveryMapInstance.getZoom() || 16) - 1);
-          }
-        },
-
-        pause() {
-          setPinLifted(false);
-          if (engineType === 'maplibre' && deliveryMapInstance) {
-            try { deliveryMapInstance.stop(); } catch {}
-          }
-        }
-      };
-    })();
-
     function openLocationPicker(fromCart = false) {
       returnToCartAfterLoc = fromCart;
-      ensureMapPreconnect();
-
       const addrInput = document.getElementById('deliveryAddressInput');
       if (addrInput) addrInput.value = deliveryLocation.address || '';
 
-      const linkInput = document.getElementById('googleMapsLinkInput');
-      const linkMsg = document.getElementById('googleLinkMsg');
-      if (linkInput) linkInput.value = '';
-      if (linkMsg) { linkMsg.hidden = true; linkMsg.textContent = ''; }
-
       const fallback = document.getElementById('mapFallbackMsg');
       const pin = document.getElementById('locCenterPin');
+      const fitBtn = document.getElementById('fitZoneBtn');
       if (fallback) fallback.hidden = true;
       if (pin) pin.hidden = false;
+      if (fitBtn) fitBtn.hidden = !hasDeliveryZone();
 
       const hasBranch = CONFIG.BRANCH_COORDS && typeof CONFIG.BRANCH_COORDS.lat === 'number' && typeof CONFIG.BRANCH_COORDS.lng === 'number';
       const hadSavedLoc = hasConfirmedLocation();
-      const zoneCenter = getDeliveryZoneCenter();
+      const zoneCenter = getZoneCenterCoords();
       const initLat = hadSavedLoc ? deliveryLocation.lat : (hasBranch ? CONFIG.BRANCH_COORDS.lat : zoneCenter.lat);
       const initLng = hadSavedLoc ? deliveryLocation.lng : (hasBranch ? CONFIG.BRANCH_COORDS.lng : zoneCenter.lng);
 
       openSheet('locationSheet');
       evaluatePendingLocation(initLat, initLng, true);
 
-      mapEngine.onMoveEnd((lat, lng) => {
-        evaluatePendingLocation(lat, lng, false);
-      });
-
-      const wasAlreadyInit = !!deliveryMapInstance;
+      const scheduleResizeAfterSheetOpen = () => {
+        const panel = document.querySelector('#locationSheet .sheet-panel');
+        let resized = false;
+        const doResize = () => {
+          if (resized) return;
+          resized = true;
+          mapEngine.resize();
+        };
+        if (panel && !prefersReducedMotion()) {
+          const onEnd = (e) => {
+            if (e.target !== panel) return;
+            panel.removeEventListener('transitionend', onEnd);
+            doResize();
+          };
+          panel.addEventListener('transitionend', onEnd);
+        }
+        setTimeout(doResize, 320);
+      };
 
       mapEngine.init('deliveryMap', { lat: initLat, lng: initLng })
         .then(() => {
-          if (wasAlreadyInit) {
-            mapEngine.setCenter(initLat, initLng, CONFIG.MAP_3D.INIT_ZOOM, false);
-          }
-
-          const finishLayout = () => {
-            if (activeSheetId !== 'locationSheet') return;
-            mapEngine.resize();
-            if (mapEngine.type === 'leaflet' && !hadSavedLoc && !zoneBoundsFitted && hasDeliveryZone()) {
-              zoneBoundsFitted = true;
-              mapEngine.fitZone();
-            }
-          };
-
-          clearTimeout(mapResizeTimer);
-          const panel = document.querySelector('#locationSheet .sheet-panel');
-          if (panel && !prefersReducedMotion()) {
-            let done = false;
-            const onEnd = (e) => {
-              if (e.target !== panel || e.propertyName !== 'transform' || done) return;
-              done = true;
-              panel.removeEventListener('transitionend', onEnd);
-              clearTimeout(mapResizeTimer);
-              finishLayout();
-            };
-            panel.addEventListener('transitionend', onEnd);
-            mapResizeTimer = setTimeout(() => {
-              if (done) return;
-              done = true;
-              panel.removeEventListener('transitionend', onEnd);
-              finishLayout();
-            }, 380);
-          } else {
-            mapResizeTimer = setTimeout(finishLayout, 60);
-          }
-
+          scheduleResizeAfterSheetOpen();
           if (!hadSavedLoc && !hasBranch) {
             requestCurrentLocation(true);
           }
@@ -7348,7 +6381,6 @@
         .catch(() => {
           if (fallback) fallback.hidden = false;
           if (pin) pin.hidden = true;
-          syncMapControlsUI();
           evaluatePendingLocation(initLat, initLng, true);
         });
     }
@@ -7363,9 +6395,7 @@
         (pos) => {
           const lat = Number(pos.coords.latitude.toFixed(6));
           const lng = Number(pos.coords.longitude.toFixed(6));
-          if (deliveryMapInstance) {
-            mapEngine.setCenter(lat, lng, Math.max(CONFIG.MAP_3D.INIT_ZOOM, 17.2), true);
-          }
+          mapEngine.setCenter(lat, lng, CONFIG.MAP_INITIAL_ZOOM || 17, !prefersReducedMotion());
           evaluatePendingLocation(lat, lng, true);
           if (typeof pos.coords.accuracy === 'number' && pos.coords.accuracy > 150) {
             showToast('دقة GPS منخفضة — يُفضّل تحريك الدبوس يدوياً لموقعك الدقيق');
@@ -7570,9 +6600,6 @@
         const areaShort = (CONFIG.DELIVERY_AREA_NAME || 'حي الراشدية').split('،')[0];
         lines.push(`${RLM}النطاق: ${areaShort}`);
         lines.push(`${RLM}📍 موقع التوصيل: https://www.google.com/maps?q=${deliveryLocation.lat},${deliveryLocation.lng}`);
-        if (CONFIG.BRANCH_COORDS && typeof CONFIG.BRANCH_COORDS.lat === 'number' && typeof CONFIG.BRANCH_COORDS.lng === 'number') {
-          lines.push(`${RLM}🧭 مسار السائق: https://www.google.com/maps/dir/?api=1&origin=${CONFIG.BRANCH_COORDS.lat},${CONFIG.BRANCH_COORDS.lng}&destination=${deliveryLocation.lat},${deliveryLocation.lng}`);
-        }
         if (deliveryLocation.address && deliveryLocation.address.trim()) {
           lines.push(`${RLM}العنوان: ${deliveryLocation.address.trim()}`);
         }
@@ -8006,66 +7033,9 @@
       }
 
       document.getElementById('useMyLocationBtn').addEventListener('click', () => requestCurrentLocation(false));
-      document.getElementById('mapToggle3DBtn').addEventListener('click', () => {
-        mapEngine.set3D(!mapEngine.is3D(), true);
-      });
-      document.getElementById('mapResetNorthBtn').addEventListener('click', () => {
-        mapEngine.resetNorth();
-      });
-      document.getElementById('mapZoomInBtn').addEventListener('click', () => {
-        mapEngine.zoomIn();
-      });
-      document.getElementById('mapZoomOutBtn').addEventListener('click', () => {
-        mapEngine.zoomOut();
-      });
-      document.getElementById('mapFitZoneBtn').addEventListener('click', () => {
-        mapEngine.fitZone();
-      });
-      document.getElementById('mapRetry3DBtn').addEventListener('click', () => {
-        const banner = document.getElementById('mapFallbackBanner');
-        if (banner) banner.hidden = true;
-        mapEngine.retry3D().catch(() => {});
-      });
-
-      const handleApplyGoogleLink = () => {
-        const input = document.getElementById('googleMapsLinkInput');
-        const msg = document.getElementById('googleLinkMsg');
-        if (!input || !msg) return;
-
-        const parsed = parseGoogleMapsUrl(input.value);
-        msg.hidden = false;
-
-        if (parsed.status === 'empty') {
-          msg.classList.add('is-error');
-          msg.textContent = 'الصق رابط الموقع من خرائط قوقل أولاً.';
-          return;
-        }
-        if (parsed.status === 'short') {
-          msg.classList.add('is-error');
-          msg.textContent = 'الروابط المختصرة (maps.app.goo.gl) لا يمكن قراءتها مباشرة من المتصفح. افتح الرابط وانسخ الرابط الكامل من شريط العنوان، أو استخدم زر «موقعي الحالي».';
-          return;
-        }
-        if (parsed.status !== 'ok') {
-          msg.classList.add('is-error');
-          msg.textContent = 'تعذّر استخراج الإحداثيات من الرابط. تأكد من لصق رابط خرائط قوقل الكامل.';
-          return;
-        }
-
-        msg.classList.remove('is-error');
-        msg.textContent = 'تم تحديد الموقع من الرابط ✓';
-        if (deliveryMapInstance) {
-          mapEngine.setCenter(parsed.lat, parsed.lng, CONFIG.MAP_3D.INIT_ZOOM, true);
-        }
-        evaluatePendingLocation(parsed.lat, parsed.lng, true);
-      };
-
-      document.getElementById('applyGoogleLinkBtn').addEventListener('click', handleApplyGoogleLink);
-      document.getElementById('googleMapsLinkInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          handleApplyGoogleLink();
-        }
-      });
+      document.getElementById('mapTypeSatBtn').addEventListener('click', () => mapEngine.setSatellite(true));
+      document.getElementById('mapTypeRoadBtn').addEventListener('click', () => mapEngine.setSatellite(false));
+      document.getElementById('fitZoneBtn').addEventListener('click', () => mapEngine.fitZone());
       document.getElementById('switchToPickupBtn').addEventListener('click', () => {
         setOrderMode('استلام من الفرع');
         const reopenCart = returnToCartAfterLoc;

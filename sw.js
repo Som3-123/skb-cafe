@@ -2,7 +2,7 @@
    سَكَب كافيه — Service Worker (PWA)
    قم بزيادة CACHE_VERSION عند كل تحديث للموقع أو الأسعار لتحديث الكاش تلقائياً
    ========================================================================== */
-const CACHE_VERSION = 'skb-v1.8.0';
+const CACHE_VERSION = 'skb-v1.7.0';
 const STATIC_CACHE = `skb-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `skb-runtime-${CACHE_VERSION}`;
 
@@ -70,22 +70,18 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
-
-  // تجاوز طلبات HTTP Range وملفات PMTiles (استجابات 206 الجزئية لا تناسب Cache-First)
-  if (request.headers.has('range') || url.pathname.toLowerCase().endsWith('.pmtiles')) {
-    return;
-  }
   if (
     url.hostname.includes('wa.me') ||
     url.hostname.includes('whatsapp.com') ||
     url.hostname.includes('maps.app.goo.gl') ||
     url.hostname.includes('google.com') ||
+    url.hostname.includes('maps.googleapis.com') ||
+    url.hostname.includes('maps.gstatic.com') ||
+    url.hostname.includes('arcgisonline.com') ||
+    url.hostname.includes('arcgis.com') ||
     url.hostname.includes('openstreetmap.org') ||
-    url.hostname.includes('tiles.openfreemap.org') ||
     url.hostname.includes('project-osrm.org') ||
-    url.hostname.includes('cdnjs.cloudflare.com') ||
-    url.hostname.includes('cdn.jsdelivr.net') ||
-    url.hostname.includes('unpkg.com')
+    url.hostname.includes('cdnjs.cloudflare.com')
   ) {
     return;
   }
