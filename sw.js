@@ -2,7 +2,7 @@
    سَكَب كافيه — Service Worker (PWA)
    قم بزيادة CACHE_VERSION عند كل تحديث للموقع أو الأسعار لتحديث الكاش تلقائياً
    ========================================================================== */
-const CACHE_VERSION = 'skb-v1.5.0';
+const CACHE_VERSION = 'skb-v1.6.0';
 const STATIC_CACHE = `skb-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `skb-runtime-${CACHE_VERSION}`;
 
@@ -76,6 +76,7 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('maps.app.goo.gl') ||
     url.hostname.includes('google.com') ||
     url.hostname.includes('openstreetmap.org') ||
+    url.hostname.includes('project-osrm.org') ||
     url.hostname.includes('cdnjs.cloudflare.com')
   ) {
     return;
